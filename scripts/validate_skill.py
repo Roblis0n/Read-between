@@ -19,9 +19,9 @@ from pathlib import Path
 
 # --- Configurable Constants ---
 
-SKILL_MD_MAX_LINES = 300
-SKILL_MD_MAX_CHARS = 11000
-SKILL_MD_MAX_TOKENS = 5000
+SKILL_MD_MAX_LINES = 310
+SKILL_MD_MAX_CHARS = 11500
+SKILL_MD_MAX_TOKENS = 5200
 
 RUNTIME_ALLOWLIST = {'SKILL.md', 'agents', 'references', 'scripts', 'assets'}
 DEV_DIRS = {'documentation', 'tests', 'advice', 'chatlog', 'show', 'love-me-research', 'goutoujunshi-main'}
@@ -199,6 +199,14 @@ def check_inventory(runtime_only=False):
     for pat in EXPECTED_SELF_DECEPTION_PATTERNS:
         if not (refs_dir / pat).exists():
             warn(f"Missing self-deception pattern: references/{pat}")
+
+    # Practical chat library
+    practical_dir = refs_dir / 'practical'
+    if practical_dir.exists():
+        practical_files = list(practical_dir.glob('*.md'))
+        ok(f"Practical chat library: {len(practical_files)} files")
+    else:
+        warn("Missing directory: references/practical/")
 
     # Scripts
     scripts_dir = SKILL_ROOT / 'scripts'

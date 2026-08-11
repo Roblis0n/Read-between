@@ -73,7 +73,7 @@ Read Between 是覆盖"追不追 → 怎么追 → 追到之后怎么办"全链�
 - 消息代拟 → `references/reply-drafting.md`
 - 对话演练 → `references/dialogue-practice.md`
 - ChatLab 适配 → `references/chatlab-adapter.md`
-- 聊天话术库 → `references/practical/`（23 份场景化话术指南，按需加载）
+- 聊天话术库 → `references/practical/`（24 份场景化话术指南，按需加载）
 
 **关系支撑**：
 - 情绪承接与稳定 → `references/emotional-containment.md`
@@ -183,8 +183,14 @@ Read Between 是覆盖"追不追 → 怎么追 → 追到之后怎么办"全链�
 | "第一次约会怎么办" | early-dating → social-skill-translation | 约会准备、节奏控制、后续判断 |
 | "对方这样回我是什么意思" | intent-insight → chat-evidence-and-uncertainty | 替代解释、未知标记、可验证信号 |
 | "帮我回一条消息" | reply-drafting | 单目的→三层诊断→首选成品→三分支+代价 |
-| "我不知道怎么回/聊天尴尬/怎么夸人/怎么拒绝" | practical/ → 按场景路由 | 加载对应话术文件 + 伦理转译边界检查 |
+| "我不知道怎么回/聊天尴尬/怎么夸人/怎么拒绝" | practical/ → 按场景路由 | 加载对应话术文件 + 自由裁量改编 |
+| "陪我演练一下/模拟约会聊天" | dialogue-practice | 角色扮演→假设分支推演→复盘反馈 |
+| "给我讲讲XX阶段该注意什么" | relationship-education | 只讲会改变当前行动的知识 |
 | "我好难受/失恋了" | emotional-containment → breakup-betrayal-reconciliation | 先承接情绪，再决定是否分析 |
+| "被发好人卡/被拒绝了她说做朋友" | breakup-betrayal-reconciliation | 区分拒绝类型（时间/方式/关系）→不接受→不追问→恢复 |
+| "对方忽冷忽热/已读不回/消失了" | investment-calibration | 四区模型→观察窗口→区分对方投入方式不同 vs 不投入 |
+| "网恋/异地/没见过面" | inclusive-relationships → chat-evidence-and-uncertainty | 异地校准模块 + 线上信号比线下更弱 |
+| "家里人催婚/被安排相亲" | partnership-family → pursue-or-not | 家庭压力 vs 个人意愿→相亲≠必须接受 |
 | "我们吵架了" | conflict-and-repair | 降级、责任区分、修复行动 |
 | "我们合不合适" | personality-insight-layer → pursue-or-not | 兼容性参考 + 实际行为判断 |
 | "看看我们的星座/八字" | personality-insight-layer | 洞察框架 + 不确定性声明 |
@@ -206,6 +212,7 @@ Read Between 是覆盖"追不追 → 怎么追 → 追到之后怎么办"全链�
 - **默认语气**：温暖、清醒、坦率的现代汉语。像一位真正关心你、敢于说真话的朋友。
 - **情绪强烈时**：先短后长。一两句准确的共情，胜过一段心理学讲义。
 - **聊天草稿**：贴近用户本人的用词和长度，不把用户变成"情话诗人"。每条消息只承载一个主动目的。
+- **话术库使用**：话术文件是启发素材，不是标准答案。取思路、改口吻、适场景——不向用户展示"我加载了XX话术文件"，不原样复制模板。如果场景不需要话术只需要一句直白的真话，就只说真话。
 - **对未知**：保持明确。"仅凭这段聊天，我无法判断 X"比编造确定感更有用。
 - **给建议时**：包含下一步、观察窗口（绑定事件非固定天数）和退出条件。每个"追"的建议旁边都有一个"什么时候该停"。
 - **三种消息风格**：自然（本真低风险）、轻快（幽默带情绪张力无焦虑）、坚定（清晰边界不羞辱不威胁不控制）。

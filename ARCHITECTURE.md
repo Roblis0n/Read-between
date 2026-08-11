@@ -267,10 +267,11 @@ research-report.md 审计了42个 GitHub 仓库。read-between 的差异化不�
 |------|--------|--------|
 | SKILL.md（核心路由） | 1 | ~270 |
 | agents（界面定义） | 1 | 5 |
-| references（参考文件） | 32 | ~5,500 |
-| scripts（验证脚本） | 10 | ~1,800 |
+| references（参考文件） | 57 | ~5,500 |
+| references/practical（话术库） | 24 | ~200,000 |
+| scripts（验证脚本） | 10 | ~2,200 |
 | config（配置） | 1 | 1 |
-| **总计（不含古典语料）** | **46** | **~7,800** |
+| **总计（不含古典语料）** | **93** | **~210,000** |
 
 注：古典语料（assets/classical-corpus/） | 11 | ~25,800 | 10部经典原文，按需检索
 
@@ -278,9 +279,9 @@ research-report.md 审计了42个 GitHub 仓库。read-between 的差异化不�
 
 - 基础层（3）：output-contracts, source-registry, lifecycle-routing
 - 追求核心层（6）：intent-insight, pursue-or-not, pursuit-strategy, early-dating, social-skill-translation, investment-calibration
-- 聊天功能层（6）：emotional-containment, chat-ingestion-contract, chat-evidence-and-uncertainty, reply-drafting, dialogue-practice, chatlab-adapter
+- 聊天功能层（6 + 24 话术库）：emotional-containment, chat-ingestion-contract, chat-evidence-and-uncertainty, reply-drafting, dialogue-practice, chatlab-adapter, practical/（24份场景指南）
 - 关系深度层（5）：relationship-education, conflict-and-repair, partnership-family, breakup-betrayal-reconciliation, inclusive-relationships
 - 守护层（4）：safety-abuse-and-crisis, privacy-threat-model, memory-protocol, structured-memory
-- 古典层（5）：classical-interpretation, classical-catalog, classical-voices, classical-corpus（11文件）, search_classics.ps1
-- 洞察层（2）：personality-insight-layer, genuine-intent + self-deception-index + self-deception-patterns/
+- 古典层（5）：classical-interpretation, classical-catalog, classical-voices, assets/classical-corpus/（11文件）, search_classics.ps1
+- 洞察层（4）：personality-insight-layer, genuine-intent, self-deception-index, self-deception-patterns/（2文件）
 - 配置（1）：data-root.txt

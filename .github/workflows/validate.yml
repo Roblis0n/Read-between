@@ -27,6 +27,12 @@ jobs:
       - name: Validate Skill (full)
         run: python scripts/validate_skill.py
 
+      - name: Validate Contract (PowerShell - Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/validate_contract.ps1
+
       - name: Check memory store init (Linux)
         if: runner.os != 'Windows'
         run: |

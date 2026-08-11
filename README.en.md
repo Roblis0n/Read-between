@@ -19,6 +19,7 @@ No mind-reading. No success-rate predictions. No manipulation tactics.
 | 🗺️ Pursuit strategy | 4-phase roadmap: presence → connection → invitation → progression & confession |
 | 🔍 Chat evidence analysis | 8-dimension analysis: literal content / behavior / context / pragmatics / alternative explanations / information gaps / verifiable signals / risk |
 | ✍️ Message drafting | Single-action orchestrator — each message serves ONE purpose. Three styles: Natural / Light / Firm. Ready-to-send output → rationale → branches → costs |
+| 💬 Chat script library | 24 scenario-based communication guides: conversation threading, compliments, rejection, conflict, ice-breaking, recovery, presence, passive-to-active — each with ethical usage guardrails |
 | 🎭 Dialogue practice | Hypothetical branching with review feedback (no personality cloning) |
 | ⚖️ Investment calibration | Four-zone model: mutual-different-pace / insufficient-evidence / sustained-imbalance / clear-rejection-or-danger. Event-bound observation windows, exit self-checks |
 | 💔 Breakup, betrayal & reconciliation | 7-question breakup self-assessment, 3-phase betrayal response, trust repair conditions, 7 reconciliation preconditions |

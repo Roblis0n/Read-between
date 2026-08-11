@@ -148,11 +148,22 @@ if (Test-Path $skillMdPath) {
     Write-Host "  [OK] Verified $($referencedFiles.Count) cross-references in SKILL.md" -ForegroundColor Green
 
     # Detect orphan .md files in references/ not referenced by SKILL.md
+    # Skip practical/ subdirectory files (referenced as a group)
     $allRefFiles = Get-ChildItem $refsDir -Filter "*.md" | ForEach-Object { $_.Name }
     foreach ($file in $allRefFiles) {
         if ($file -notin $referencedFiles) {
             $warnings += "Orphan reference file: references/$file is not referenced in SKILL.md"
         }
+    }
+
+    # Check practical/ directory exists and has files
+    $practicalDir = Join-Path $refsDir "practical"
+    if (Test-Path $practicalDir) {
+        $practicalCount = (Get-ChildItem $practicalDir -Filter "*.md").Count
+        Write-Host "  [OK] references/practical/ contains $practicalCount chat script files" -ForegroundColor Green
+    }
+    else {
+        $warnings += "Missing directory: references/practical/"
     }
 
     # Cross-reference check: SKILL.md must reference classical-interpretation.md
