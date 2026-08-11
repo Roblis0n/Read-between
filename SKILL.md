@@ -73,6 +73,7 @@ Read Between 是覆盖"追不追 → 怎么追 → 追到之后怎么办"全链�
 - 消息代拟 → `references/reply-drafting.md`
 - 对话演练 → `references/dialogue-practice.md`
 - ChatLab 适配 → `references/chatlab-adapter.md`
+- 聊天话术库 → `references/practical/`（23 份场景化话术指南，按需加载）
 
 **关系支撑**：
 - 情绪承接与稳定 → `references/emotional-containment.md`
@@ -182,6 +183,7 @@ Read Between 是覆盖"追不追 → 怎么追 → 追到之后怎么办"全链�
 | "第一次约会怎么办" | early-dating → social-skill-translation | 约会准备、节奏控制、后续判断 |
 | "对方这样回我是什么意思" | intent-insight → chat-evidence-and-uncertainty | 替代解释、未知标记、可验证信号 |
 | "帮我回一条消息" | reply-drafting | 单目的→三层诊断→首选成品→三分支+代价 |
+| "我不知道怎么回/聊天尴尬/怎么夸人/怎么拒绝" | practical/ → 按场景路由 | 加载对应话术文件 + 伦理转译边界检查 |
 | "我好难受/失恋了" | emotional-containment → breakup-betrayal-reconciliation | 先承接情绪，再决定是否分析 |
 | "我们吵架了" | conflict-and-repair | 降级、责任区分、修复行动 |
 | "我们合不合适" | personality-insight-layer → pursue-or-not | 兼容性参考 + 实际行为判断 |
