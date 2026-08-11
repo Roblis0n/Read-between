@@ -1,0 +1,43 @@
+name: Validate Skill
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  validate:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Validate Skill (runtime)
+        run: python scripts/validate_skill.py --runtime
+
+      - name: Validate Skill (full)
+        run: python scripts/validate_skill.py
+
+      - name: Check memory store init (Linux)
+        if: runner.os != 'Windows'
+        run: |
+          python scripts/memory_store.py init --db-path /tmp/test_rm.db <<< "yes"
+          python scripts/memory_store.py status --db-path /tmp/test_rm.db
+          python scripts/memory_store.py destroy --db-path /tmp/test_rm.db --force
+
+      - name: Check memory store init (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          "yes" | python scripts/memory_store.py init --db-path $env:TEMP\test_rm.db
+          python scripts/memory_store.py status --db-path $env:TEMP\test_rm.db
+          python scripts/memory_store.py destroy --db-path $env:TEMP\test_rm.db --force

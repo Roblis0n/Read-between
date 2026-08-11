@@ -179,33 +179,39 @@ read-between 覆盖从"尚无对象"到"婚姻家庭"的完整关系生命周期
 
 **核心信号**：关系已确认，双方进入日常相处模式。
 
-**主要内容**：沟通模式建立、冲突处理框架、个人空间与共同时间的平衡、日常生活协调。
+**主要内容**：沟通模式建立、冲突处理框架、个人空间与共同时间的平衡、日常生活协调、投入互惠的日常维护。
 
-**交叉引用**：`references/conflict-and-repair.md`
-
----
-
-## 阶段7：同居与婚前准备（★ 概要级）
-
-**核心信号**：双方讨论或已开始同居/订婚。涉及家务分工、财务初步协作、双方家庭边界、对婚姻的期望对齐。
-
-**交叉引用**：`references/partnership-marriage-overview.md`
+**交叉引用**：`references/conflict-and-repair.md`、`references/investment-calibration.md`（投入四区模型）、`references/social-skill-translation.md`（关系中的双向自我暴露与三层调试）
 
 ---
 
-## 阶段8：婚姻与家庭（★ 概要级）
+## 阶段7：同居与婚前准备（★★ 标准展开）
 
-**核心信号**：已婚或筹备婚礼。涉及法律、财务、家族三大系统的协作。不展开育儿与照护细节。
+**核心信号**：双方讨论或已开始同居/订婚。
 
-**交叉引用**：`references/partnership-marriage-overview.md`
+**主要内容**：家务分工与隐形劳动、财务初步协作、双方家庭边界、婚前协商清单、对婚姻的期望对齐。
+
+**交叉引用**：`references/partnership-family.md`、`references/investment-calibration.md`
 
 ---
 
-## 阶段9：关系危机与修复（★★ 标准展开）
+## 阶段8：婚姻与家庭（★★ 标准展开）
 
-**核心信号**：出现背叛、信任破裂、反复冲突、考虑分手或复合。
+**核心信号**：已婚或筹备婚礼。
 
-**交叉引用**：`references/conflict-and-repair.md`
+**主要内容**：法律、财务、家族三大系统协作。育儿伙伴关系（是否要孩子、分工、维护伴侣关系）。重大人生转折（迁徙、职业变化、健康危机、照护、空巢、丧失）。每周关系会议维护。
+
+**交叉引用**：`references/partnership-family.md`、`references/inclusive-relationships.md`（非传统家庭结构的校准）
+
+---
+
+## 阶段9：关系危机与修复（★★★ 充分展开）
+
+**核心信号**：出现背叛、信任破裂、反复冲突、考虑分手、考虑复合。
+
+**主要内容**：分手决策框架（七问自评）、背叛三阶段应对（稳定→理解→决定）、信任修复条件（承认/停止/透明/补偿/接受有限恢复）、复合评估（七个前提条件全部满足才考虑）、不可复合的情况清单。
+
+**交叉引用**：`references/breakup-betrayal-reconciliation.md`、`references/conflict-and-repair.md`、`references/emotional-containment.md`、`references/investment-calibration.md`（退出自查）
 
 ---
 
@@ -217,8 +223,10 @@ read-between 覆盖从"尚无对象"到"婚姻家庭"的完整关系生命周期
 
 ---
 
-## 阶段11：关系结束与恢复（★★ 标准展开）
+## 阶段11：关系结束与恢复（★★★ 充分展开）
 
 **核心信号**：关系已结束（分手/离婚），用户处于哀伤、反思或恢复中。
 
-**交叉引用**：`references/emotional-containment.md`
+**主要内容**：哀伤阶段（描述为常见体验非固定顺序）、区分正常哀伤与抑郁信号、重建身份与日常、是否做朋友的条件判断、复合评估框架、何时寻求专业支持。
+
+**交叉引用**：`references/emotional-containment.md`、`references/breakup-betrayal-reconciliation.md`、`references/investment-calibration.md`

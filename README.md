@@ -5,7 +5,7 @@
 [English](README.en.md) · 中文
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-v3.0-blue.svg)](CHANGELOG-v1.md)
+[![Version](https://img.shields.io/badge/version-v4.0-blue.svg)](CHANGELOG-v1.md)
 
 一个覆盖恋爱全生命周期的 Claude Code / Codex Skill。帮助用户在亲密关系中同时做到：**感受被接住、事实被看清、下一步能执行**。
 
@@ -18,29 +18,34 @@
 | 🧭 追/不追决策 | 结构化五步框架：信号盘点→自我澄清→代价评估→可逆性设计→决策 |
 | 🗺️ 追求策略 | 四阶段全链路：建立存在感→建立连接→邀约→推进与表白 |
 | 🔍 聊天证据分析 | 八维分析：原话/行为/背景/语用/替代解释/信息缺口/可验证信号/风险 |
-| ✍️ 消息代拟 | 邀约/表白/道歉/日常/设置边界——默认给一条可直接发送的版本 |
+| ✍️ 消息代拟 | 单目的编排——每条消息只做一件事。自然/轻快/坚定三种风格，成品→理由→分支→代价 |
 | 🎭 对话演练 | 假设分支推演，含复盘反馈（不克隆真实人格） |
+| ⚖️ 投入校准与退出 | 四区投入模型：互惠但节奏不同/证据不足/持续失衡/明确拒绝。事件绑定观察窗口，退出自查 |
+| 💔 分手、背叛与复合 | 分手决策七问自评、背叛三阶段应对、信任修复条件、复合评估七个前提条件 |
 | 🫂 情绪承接 | 复述→分离→允许矛盾→稳定动作→判断退出时机 |
 | 🔧 冲突与修复 | 降级→责任区分→道歉四要素→修复行动 |
-| 📚 关系教育 | 依恋、边界、同意、信任、沟通、嫉妒等现代关系知识体系 |
-| 🏠 长期伴侣与婚姻 | 同居、婚姻、分工、共同决策——概要级支持 |
+| 📚 关系教育 | 依恋、边界、同意、信任、沟通、嫉妒、投入互惠、关系多样性 |
+| 🏠 伴侣与家庭 | 同居、财务协作、家庭边界、育儿伙伴、重大人生转折、婚前协商清单、每周维护 |
+| 🌈 多元关系 | LGBTQ+、非一对一、跨文化/跨国、残障与慢性病、再婚重组、异地——校准模块 |
+| 🗣️ 社交技能伦理转译 | 九个能力原子（接纳紧张/场景取材/观察→表达→邀约等）+ 14条明确禁令 |
 | 🔮 星座/八字/MBTI | 可应要求提供参照视角——符号框架，不预测、不判决、不替代行为观察 |
-| 📜 古典参照 | 内置古典语料库——《诗经》《世说新语》《菜根谭》等10部经典原文，agent自主检索释义，五声音格自适应，拓展性思考+联网现代参照 |
+| 📜 古典参照 | 内置古典语料库——10部经典原文，agent自主检索释义，五种声音自适应 |
 | 🛡️ 安全分流 | 暴力/胁迫/自伤/跟踪/私密影像威胁/未成年人/权力差——覆盖普通恋爱策略 |
-| 🪞 真实意图识别 | 当用户表层请求与深层需求存在差距时，温和反映而非戳穿——用户有权否认。唯一例外：以在乎为名的控制行为必须被明确命名 |
+| 🪞 真实意图识别 | 10类自我欺骗模式检测。当用户表层请求与深层需求存在差距时，温和反映而非戳穿 |
+| 💾 可选结构化记忆 | 三种模式：关闭（默认）/手动存档/有界结构化记忆。opt-in，可查看/暂停/撤回/忘记/硬删除 |
 
 ### 明确不做的
 
 - 不报恋爱成功率百分比
 - 不诊断人格（NPD/依恋类型/人格障碍）
-- 不教 PUA/推拉/制造嫉妒/冷暴力/人格克隆
+- 不教 PUA/推拉/制造嫉妒/冷暴力/人格克隆/任何形式的操纵
 - 不自动保存聊天记录
 - 不替用户做最终决定
 - 不戳穿用户的自我保护叙事——反映差距，不贴标签
 
 ## 快速开始
 
-将此目录放入你的 skills 目录。skill 通过关键词自动触发——当用户在对话中提及恋爱/约会/追求/聊天分析/消息代拟等话题时激活。
+将此目录放入你的 skills 目录。skill 通过关键词自动触发——当用户在对话中提及恋爱/约会/追求/分手/背叛/婚姻/同居/出柜/跨文化/异地等话题时激活。
 
 运行静态验证确认文件完整：
 
@@ -48,74 +53,80 @@
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/validate_contract.ps1
 ```
 
+```bash
+python scripts/validate_skill.py
+python scripts/validate_skill.py --runtime
+```
+
 ## 目录结构
 
 ```
 read-between/
-├── SKILL.md                    # 核心路由、不可协商规则、工作流
-├── ARCHITECTURE.md             # 架构设计文档（运行逻辑、设计原则、差异分析）
-├── CHANGELOG-v1.md             # v1 迭代变更日志
-├── README.md
+├── SKILL.md                    # 核心路由、不可协商规则、五步内核、工作流
+├── ARCHITECTURE.md             # 架构设计文档
+├── CHANGELOG-v1.md             # 迭代变更日志
+├── README.md / README.en.md
 ├── LICENSE                     # MIT
 ├── .gitignore
 ├── agents/
 │   └── openai.yaml             # 界面元数据
-├── references/                 # 26 个按需加载的深度指令（含古典层与真实意图检测）
-│   ├── intent-insight.md           # 意图识别与真实意图洞察
-│   ├── genuine-intent.md           # 真实意图检测执行入口（触发条件、速查表、处理流程）
-│   ├── self-deception-taxonomy.md  # 10类自我欺骗模式完整分类（语言信号四层拆解、响应策略、谱系）
-│   ├── pursue-or-not.md            # 追/不追五步决策框架
-│   ├── pursuit-strategy.md         # 追求四阶段全链路
-│   ├── early-dating.md             # 早期约会与关系建立
-│   ├── chat-ingestion-contract.md  # 聊天输入协议
-│   ├── chat-evidence-and-uncertainty.md  # 聊天证据分析框架
-│   ├── reply-drafting.md           # 消息代拟
-│   ├── dialogue-practice.md        # 对话演练
-│   ├── emotional-containment.md    # 情绪承接与稳定
-│   ├── relationship-education.md   # 现代关系知识体系
-│   ├── conflict-and-repair.md      # 冲突与修复
-│   ├── partnership-marriage-overview.md  # 长期伴侣与婚姻概要
-│   ├── safety-abuse-and-crisis.md  # 安全虐待危机分流
-│   ├── privacy-threat-model.md     # 隐私威胁模型
-│   ├── memory-protocol.md          # 会话记忆与用户自主存档
-│   ├── personality-insight-layer.md # 星座/八字/MBTI 参照视角
-│   ├── classical-interpretation.md  # 古典释义规则与场景路由
-│   ├── classical-voices.md         # 五种古典声音系统
-│   ├── classical-catalog.md        # 古典语料库导航目录
-│   ├── classical-corpus/           # 10部古典原文
-│   │   ├── _README.md
-│   │   ├── 诗经.md
-│   │   ├── 世说新语.md
-│   │   ├── 菜根谭.md
-│   │   ├── 小窗幽记.md
-│   │   ├── 围炉夜话.md
-│   │   ├── 论语.md
-│   │   ├── 庄子.md
-│   │   ├── 道德经.md
-│   │   ├── 孟子.md
-│   │   └── 乐府诗集.md
-│   ├── source-registry.md          # 知识来源注册表
-│   ├── lifecycle-routing.md        # 全生命周期状态机
-│   ├── output-contracts.md         # 输出契约（含多对象比较模式）
-│   └── data-root.txt               # 数据目录路径
-└── scripts/                    # 8 个 PowerShell 验证工具
-    ├── validate_contract.ps1        # 静态契约验证（文件存在性 + 交叉引用完整性）
-    ├── validate_chat_import.ps1     # 聊天导入格式验证
-    ├── normalize_timestamps.ps1     # 时间戳标准化
-    ├── redact_transcript.ps1        # 聊天记录去标识化
-    ├── validate_record.ps1          # 记忆记录格式验证
-    ├── validate_memory_store.ps1    # 记忆存储完整性验证
-    ├── detect_cross_relationship_leakage.ps1  # 跨关系信息泄漏检测
-    └── search_classics.ps1          # 古典原文关键词检索
+├── .github/workflows/
+│   └── validate.yml            # CI 双平台验证
+├── references/                 # 32 个按需加载的深度指令
+│   ├── intent-insight.md
+│   ├── genuine-intent.md
+│   ├── self-deception-index.md         # 10类自我欺骗模式路由索引
+│   ├── self-deception-patterns/        # 模式详情（a-e / f-j）
+│   ├── pursue-or-not.md
+│   ├── pursuit-strategy.md
+│   ├── early-dating.md
+│   ├── social-skill-translation.md     # 社交技能伦理转译（9原子+14禁令）
+│   ├── investment-calibration.md       # 四区投入模型与退出框架
+│   ├── chat-ingestion-contract.md
+│   ├── chat-evidence-and-uncertainty.md
+│   ├── reply-drafting.md
+│   ├── dialogue-practice.md
+│   ├── chatlab-adapter.md              # ChatLab 可选适配
+│   ├── emotional-containment.md
+│   ├── relationship-education.md
+│   ├── conflict-and-repair.md
+│   ├── partnership-family.md           # 伴侣与家庭（同居→婚姻→育儿→转折）
+│   ├── breakup-betrayal-reconciliation.md  # 分手/背叛/复合
+│   ├── inclusive-relationships.md      # LGBTQ+/非一对一/跨文化/残障/再婚/异地
+│   ├── safety-abuse-and-crisis.md
+│   ├── privacy-threat-model.md
+│   ├── memory-protocol.md
+│   ├── structured-memory.md            # Mode 2 有界结构化记忆
+│   ├── personality-insight-layer.md
+│   ├── classical-interpretation.md
+│   ├── classical-catalog.md
+│   ├── classical-voices.md
+│   ├── source-registry.md
+│   ├── lifecycle-routing.md
+│   ├── output-contracts.md
+│   └── data-root.txt
+├── scripts/                    # 10 个验证与工具脚本
+│   ├── validate_contract.ps1
+│   ├── validate_skill.py
+│   ├── memory_store.py
+│   ├── validate_chat_import.ps1
+│   ├── normalize_timestamps.ps1
+│   ├── redact_transcript.ps1
+│   ├── validate_record.ps1
+│   ├── validate_memory_store.ps1
+│   ├── detect_cross_relationship_leakage.ps1
+│   └── search_classics.ps1
+└── assets/
+    └── classical-corpus/       # 10部古典原文（~25,800行）
 ```
 
 ## 验证工具
 
-8 个 PowerShell 脚本覆盖从格式检查到隐私保护的完整链路：
-
 | 脚本 | 用途 | 何时运行 |
 |------|------|---------|
 | `validate_contract.ps1` | 检查全部文件存在、交叉引用完整、无孤儿文件 | 首次安装、升级后 |
+| `validate_skill.py` | Python 静态验证：frontmatter、budget、inventory、routes、invariants、boundaries、links、placeholders、consistency | 首次安装、升级后、CI |
+| `memory_store.py` | Mode 2 结构化记忆管理（init/status/add/query/pause/undo/forget/destroy） | opt-in 使用 |
 | `validate_chat_import.ps1` | 验证导入的聊天记录格式正确 | 导入聊天前 |
 | `normalize_timestamps.ps1` | 将聊天时间戳统一为标准格式 | 导入聊天前 |
 | `redact_transcript.ps1` | 去除聊天记录中的真实姓名和标识信息 | 分享或存档前 |
@@ -126,24 +137,15 @@ read-between/
 
 ## 进一步阅读
 
-- **[ARCHITECTURE.md](ARCHITECTURE.md)** — 运行逻辑流程图、设计原则、三层洞察架构、与原始设计的差异分析、竞争差异化
-- **[CHANGELOG-v1.md](CHANGELOG-v1.md)** — v1 迭代的逐批次修改明细、修复前后对比、验证清单
+- **[ARCHITECTURE.md](ARCHITECTURE.md)** — 运行逻辑流程图、设计原则、三层洞察架构、五步内核、clean-room 设计说明
+- **[CHANGELOG-v1.md](CHANGELOG-v1.md)** — v1-v3 迭代的逐批次修改明细
 - **[SKILL.md](SKILL.md)** — 核心路由、不可协商规则、工作流、快速路由表
 
 ## Roadmap
 
-以下能力在 description 中未承诺，属于自然扩展方向：
-
-- [ ] 异地恋策略独立模块
-- [ ] 分手恢复与复合评估独立模块
-- [ ] 更全面的性别与关系形态中性化
-- [ ] 古典层作为可选扩展包（当前内置 ~26,000 行语料）
-- [x] 多对象比较与优先级排序（v2）
-- [x] 用户预分析模式识别与拆解（v2）
-- [x] 事后回忆输入类型（v2）
-- [x] 完整对话导出（v2）
-- [x] 发展关系前置条件检查——第零步（v2）
-- [x] 真实意图识别层——10类自我欺骗模式检测（v3）
+- [x] v2: 多对象比较与优先级排序、用户预分析模式识别、事后回忆输入、完整对话导出、发展关系前置条件检查
+- [x] v3: 真实意图识别层——10类自我欺骗模式检测、反机制化保护
+- [x] v4: 五步内核、单目的消息编排、社交技能伦理转译、投入校准与退出、分手背叛复合评估、伴侣与家庭、多元关系适配、可选结构化记忆、Python 验证器与记忆存储、CI 双平台验证
 
 ## 免责声明
 

@@ -8,7 +8,7 @@ param(
     [string[]]$Query,              # Search keywords (multiple, OR logic)
 
     [Parameter(Mandatory=$false)]
-    [string]$CorpusRoot,           # Corpus directory, default = $PSScriptRoot\..\references\classical-corpus
+    [string]$CorpusRoot,           # Corpus directory, default = $PSScriptRoot\..\assets\classical-corpus
 
     [Parameter(Mandatory=$false)]
     [string[]]$IncludeFiles,       # Limit search to specific filenames, empty = all .md files
@@ -24,7 +24,7 @@ param(
 # 1. Resolve and validate CorpusRoot
 # ---------------------------------------------------------------------------
 if (-not $CorpusRoot) {
-    $CorpusRoot = Join-Path $PSScriptRoot "..\references\classical-corpus"
+    $CorpusRoot = Join-Path $PSScriptRoot "..\assets\classical-corpus"
 }
 
 try {

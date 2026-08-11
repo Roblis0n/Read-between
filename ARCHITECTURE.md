@@ -36,27 +36,32 @@
   │     │ 每个阶段有：信号/任务/允许行动/需同意行动/风险/停止条件/转换条件
   │     ↓
   │
-  ├─→ [任务路由] ←── 加载对应的参考文件
+  ├─→ [任务路由] ←── 加载对应的参考文件（五步内核：情绪承接→事实拆解→利益判断→明确建议→行动闭合）
   │     │
-  │     ├─ 追不追犹豫 → pursue-or-not.md（五步决策框架）
-  │     ├─ 怎么追 → pursuit-strategy.md（四阶段策略）
-  │     ├─ 追到之后 → early-dating.md（约会→关系建立）
+  │     ├─ 追不追犹豫 → pursue-or-not.md
+  │     ├─ 怎么追 → pursuit-strategy.md + social-skill-translation.md
+  │     ├─ 追到之后 → early-dating.md
+  │     ├─ 投入失衡 → investment-calibration.md
   │     ├─ 聊天分析 → chat-ingestion-contract.md + chat-evidence-and-uncertainty.md
-  │     ├─ 消息代拟 → reply-drafting.md
+  │     ├─ 消息代拟 → reply-drafting.md（单目的编排器）
   │     ├─ 情绪崩溃 → emotional-containment.md
   │     ├─ 冲突处理 → conflict-and-repair.md
-  │     ├─ 关系教学 → relationship-education.md
+  │     ├─ 分手/背叛/复合 → breakup-betrayal-reconciliation.md
+  │     ├─ 伴侣/婚姻/家庭 → partnership-family.md
+  │     ├─ 多元关系 → inclusive-relationships.md
   │     ├─ 星座/MBTI/八字 → personality-insight-layer.md
-  │     ├─ 古典视角 → classical-interpretation.md → classical-catalog.md → classical-voices.md → classical-corpus/
-  │     └─ 婚后问题 → partnership-marriage-overview.md（精简版）
+  │     ├─ 古典视角 → classical-interpretation.md → classical-catalog.md → classical-voices.md → assets/classical-corpus/
+  │     ├─ ChatLab 适配 → chatlab-adapter.md + chat-evidence-and-uncertainty.md
+  │     └─ 记忆 → memory-protocol.md 或 structured-memory.md
   │     ↓
   │
   ├─→ [输出契约] ←── output-contracts.md
-  │     │ 四种输出模式：
-  │     │   快速回复：首选成品 + 理由 + 三个后续分支
+  │     │ 通用五步内核 + 五种输出模式：
+  │     │   快速回复：单目的成品 + 理由 + 三分支 + 代价
   │     │   聊天分析：原话 + 替代解释 + 未知 + 证据等级 + 验证动作
   │     │   训练复盘：原句 + 有效处 + 风险处 + 替换表达 + 练习目标
   │     │   高风险支持：安全→资源→暂停
+  │     │   多对象比较：暂定排序 + 验证路径 + 可推翻条件
   │     ↓
   │
   └─→ [记忆判断]
@@ -222,9 +227,10 @@ read-between 内置了完整的古典智慧层，不依赖外部 skill。包含 
 
 memory-protocol.md 在 plan.md 的基础上增加了三层关键设计：
 
-1. **三种记忆模式**（不记忆/会话/长期档案，默认不记忆）——用户不需要为每次吐槽担心被永久记录
+1. **三种记忆模式**（不记忆/手动存档/有界结构化记忆，默认不记忆）——用户不需要为每次吐槽担心被永久记录
 2. **字段级敏感级别**（normal/sensitive/highly-sensitive）——极敏感信息不因"有用"自动建议保存
-3. **agent-inference 不能自动升级为 user-confirmed**——模型推断永远是推断，除非用户明确确认
+3. **agent-hypothesis 不能自动升级为 user-confirmed**——模型推断永远是推断，除非用户明确确认
+4. **Mode 2 的额外保护**：每次变更确认为默认、禁止数据类别（密码/身份证/地址/未成年人信息等）、随时可查看/暂停/撤回/忘记/硬删除
 
 这些设计的共同目标是：**让记忆系统服务于用户，而不是成为一个隐私负债。**
 
@@ -259,23 +265,22 @@ research-report.md 审计了42个 GitHub 仓库。read-between 的差异化不�
 
 | 类别 | 文件数 | 总行数 |
 |------|--------|--------|
-| SKILL.md（核心路由） | 1 | 181 |
+| SKILL.md（核心路由） | 1 | ~270 |
 | agents（界面定义） | 1 | 5 |
-| references（参考文件） | 24 | ~3,800 |
-| scripts（验证脚本） | 8 | ~1,080 |
+| references（参考文件） | 32 | ~5,500 |
+| scripts（验证脚本） | 10 | ~1,800 |
 | config（配置） | 1 | 1 |
-| **总计（不含古典语料）** | **36** | **~5,250** |
+| **总计（不含古典语料）** | **46** | **~7,800** |
 
-注：3个原始文件（plan.md, research-report.md, research-packet.json）保留在原目录中，不计入新建文件。
-古典语料（classical-corpus/） | 11 | ~25,800 | 10部经典原文，按需检索
+注：古典语料（assets/classical-corpus/） | 11 | ~25,800 | 10部经典原文，按需检索
 
 ### 参考文件按层分布
 
 - 基础层（3）：output-contracts, source-registry, lifecycle-routing
-- 追求核心层（4）：intent-insight, pursue-or-not, pursuit-strategy, early-dating ← 最大文件组
-- 聊天功能层（5）：emotional-containment, chat-ingestion-contract, chat-evidence-and-uncertainty, reply-drafting, dialogue-practice
-- 关系深度层（3）：relationship-education, conflict-and-repair, partnership-marriage-overview
-- 守护层（3）：safety-abuse-and-crisis, privacy-threat-model, memory-protocol
-- 桥接层（2）：classical-interpretation + classical-corpus（自服务古典层）, personality-insight-layer
+- 追求核心层（6）：intent-insight, pursue-or-not, pursuit-strategy, early-dating, social-skill-translation, investment-calibration
+- 聊天功能层（6）：emotional-containment, chat-ingestion-contract, chat-evidence-and-uncertainty, reply-drafting, dialogue-practice, chatlab-adapter
+- 关系深度层（5）：relationship-education, conflict-and-repair, partnership-family, breakup-betrayal-reconciliation, inclusive-relationships
+- 守护层（4）：safety-abuse-and-crisis, privacy-threat-model, memory-protocol, structured-memory
 - 古典层（5）：classical-interpretation, classical-catalog, classical-voices, classical-corpus（11文件）, search_classics.ps1
+- 洞察层（2）：personality-insight-layer, genuine-intent + self-deception-index + self-deception-patterns/
 - 配置（1）：data-root.txt

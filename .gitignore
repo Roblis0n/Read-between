@@ -5,3 +5,21 @@ show/
 chatlog/
 project-overview.md
 *.log
+
+# Python
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite
+*.consent.json
+
+# Test artifacts
+tests/tmp/
+*.tmp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Reference project (license-incompatible)
+goutoujunshi-main/

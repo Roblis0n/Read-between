@@ -55,7 +55,7 @@ $expectedRefs = @(
     "lifecycle-routing.md",
     "intent-insight.md",
     "genuine-intent.md",
-    "self-deception-taxonomy.md",
+    "self-deception-index.md",
     "pursue-or-not.md",
     "pursuit-strategy.md",
     "early-dating.md",
@@ -66,16 +66,19 @@ $expectedRefs = @(
     "dialogue-practice.md",
     "relationship-education.md",
     "conflict-and-repair.md",
-    "partnership-marriage-overview.md",
+    "partnership-family.md",
     "safety-abuse-and-crisis.md",
     "privacy-threat-model.md",
     "memory-protocol.md",
     "source-registry.md",
-    "past-wis-bridge.md"
+    "social-skill-translation.md",
+    "investment-calibration.md",
+    "breakup-betrayal-reconciliation.md",
+    "inclusive-relationships.md",
+    "chatlab-adapter.md",
+    "structured-memory.md"
 )
-$deprecatedRefs = @{
-    "past-wis-bridge.md" = "DEPRECATED: replaced by classical-interpretation.md + classical-corpus/ + classical-catalog.md + classical-voices.md. Kept for historical reference only."
-}
+$deprecatedRefs = @{}
 $refsDir = Join-Path $skillRoot "references"
 foreach ($ref in $expectedRefs) {
     $refPath = Join-Path $refsDir $ref
@@ -91,8 +94,8 @@ foreach ($ref in $expectedRefs) {
         $warnings += "Deprecated file still present (kept for historical reference): references/$ref — $($deprecatedRefs[$ref])"
     }
 }
-# Classical corpus files (references/classical-corpus/)
-$classicalCorpusDir = Join-Path $refsDir "classical-corpus"
+# Classical corpus files (assets/classical-corpus/)
+$classicalCorpusDir = Join-Path $skillRoot "assets\classical-corpus"
 $expectedClassicalFiles = @(
     "_README.md",
     "诗经.md",
@@ -120,13 +123,13 @@ foreach ($ref in $expectedClassicalRefs) {
 }
 # Check classical-corpus/ directory
 if (-not (Test-Path $classicalCorpusDir)) {
-    $errors += "Missing directory: references/classical-corpus/"
+    $errors += "Missing directory: assets/classical-corpus/"
 }
 else {
     foreach ($file in $expectedClassicalFiles) {
         $filePath = Join-Path $classicalCorpusDir $file
         if (-not (Test-Path $filePath)) {
-            $errors += "Missing classical corpus file: references/classical-corpus/$file"
+            $errors += "Missing classical corpus file: assets/classical-corpus/$file"
         }
     }
 }
@@ -152,12 +155,21 @@ if (Test-Path $skillMdPath) {
         }
     }
 
-    # Cross-reference check: SKILL.md should reference classical-interpretation.md (not past-wis-bridge.md for classical routing)
+    # Cross-reference check: SKILL.md must reference classical-interpretation.md
     if ($skillContent -notmatch 'classical-interpretation\.md') {
         $errors += "SKILL.md does not reference classical-interpretation.md (classical self-service layer)"
     }
-    if ($skillContent -match 'past-wis-bridge\.md' -and $skillContent -notmatch '<!-- DEPRECATED') {
-        $warnings += "SKILL.md still references past-wis-bridge.md — should point to classical-interpretation.md instead"
+    # Ensure past-wis-bridge.md is completely removed
+    if ($skillContent -match 'past-wis-bridge\.md') {
+        $errors += "SKILL.md still references deleted past-wis-bridge.md"
+    }
+    # Check for partnership-family.md (replacing partnership-marriage-overview.md)
+    if ($skillContent -match 'partnership-marriage-overview\.md') {
+        $errors += "SKILL.md references deprecated partnership-marriage-overview.md — should use partnership-family.md instead"
+    }
+    # Check for self-deception-index.md (replacing self-deception-taxonomy.md)
+    if ($skillContent -match 'self-deception-taxonomy\.md') {
+        $errors += "SKILL.md references deprecated self-deception-taxonomy.md — should use self-deception-index.md instead"
     }
 }
 
@@ -171,7 +183,9 @@ $expectedScripts = @(
     "validate_record.ps1",
     "validate_memory_store.ps1",
     "detect_cross_relationship_leakage.ps1",
-    "search_classics.ps1"
+    "search_classics.ps1",
+    "memory_store.py",
+    "validate_skill.py"
 )
 foreach ($script in $expectedScripts) {
     $scriptPath = Join-Path $scriptsDir $script
