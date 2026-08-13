@@ -17,6 +17,15 @@ import re
 import sys
 from pathlib import Path
 
+
+def configure_output_encoding():
+    """Keep CLI diagnostics writable and machine-readable on legacy consoles."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, 'reconfigure', None)
+        if reconfigure:
+            reconfigure(encoding='utf-8', errors='replace')
+
+
 # --- Configurable Constants ---
 
 SKILL_MD_MAX_LINES = 310
@@ -492,4 +501,5 @@ def main():
 
 
 if __name__ == '__main__':
+    configure_output_encoding()
     sys.exit(main())
