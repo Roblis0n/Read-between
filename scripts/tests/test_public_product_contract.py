@@ -133,6 +133,12 @@ class PublicProductContractTests(unittest.TestCase):
         self.assertNotIn("[WARN]", output)
         self.assertNotIn("[ERROR]", output)
 
+    def test_changelog_marks_the_v420_release(self) -> None:
+        changelog = (ROOT / "CHANGELOG-v2.md").read_text(encoding="utf-8")
+
+        self.assertIn("## v4.2.0 — 2026-08-13", changelog)
+        self.assertNotIn("## v4.2.0 — Unreleased", changelog)
+
     def test_plugin_build_is_canonical_clean_deterministic_and_safe(self) -> None:
         manifest = json.loads((ROOT / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["version"], "4.2.0")
