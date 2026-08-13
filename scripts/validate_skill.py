@@ -34,6 +34,9 @@ SKILL_MD_MAX_CHARS = 11500
 SKILL_MD_MAX_TOKENS = 5200
 
 RUNTIME_ALLOWLIST = {'SKILL.md', 'agents', 'references', 'scripts', 'assets'}
+PUBLIC_ROOT_ITEMS = {'README.md', 'README.en.md', 'ARCHITECTURE.md',
+                     'CHANGELOG-v1.md', 'CHANGELOG-v2.md', 'LICENSE',
+                     '.gitignore', 'docs', 'examples'}
 DEV_DIRS = {
     '.superpowers', 'documentation', 'tests', 'advice', 'chatlog', 'show',
     'love-me-research', 'goutoujunshi-main',
@@ -354,8 +357,7 @@ def check_runtime_boundaries():
             continue
         if item.name in DEV_DIRS:
             continue
-        if item.is_file() and item.name in ('README.md', 'README.en.md', 'ARCHITECTURE.md',
-                                              'CHANGELOG-v1.md', 'LICENSE', '.gitignore'):
+        if item.name in PUBLIC_ROOT_ITEMS:
             continue
         if item.name.startswith('.'):
             continue

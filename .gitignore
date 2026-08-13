@@ -16,6 +16,7 @@ __pycache__/
 # Test artifacts
 tests/tmp/
 *.tmp
+dist/
 
 # OS
 .DS_Store

@@ -1,154 +1,132 @@
-# Read Between — 恋爱全流程参谋
+# Read Between — 看清关系，保住自己，走好下一步
 
-> 追不追 → 怎么追 → 追到之后怎么办
+> 一个隐私优先、证据导向的 Codex 关系决策 skill：不读心，不算成功率，不教操控。
 
-[English](README.en.md) · 中文
+[中文](README.md) · [English](README.en.md)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-v4.0-blue.svg)](CHANGELOG-v1.md)
+[![CI](https://github.com/Roblis0n/Read-between/actions/workflows/validate.yml/badge.svg)](https://github.com/Roblis0n/Read-between/actions/workflows/validate.yml)
+[![Release](https://img.shields.io/github/v/release/Roblis0n/Read-between?display_name=tag)](https://github.com/Roblis0n/Read-between/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-111827.svg)](LICENSE)
 
-一个覆盖恋爱全生命周期的 Claude Code / Codex Skill。帮助用户在亲密关系中同时做到：**感受被接住、事实被看清、下一步能执行**。
+![Read Between：从信息缝隙走向清晰行动](assets/social-preview.png)
 
-不做读心术、不做成功率预测、不做操控教学。
+Read Between 把暧昧、追求、聊天解读、冲突、退出、分手、家庭和高风险关系问题，转成一套可核查的判断：先接住情绪，再分开事实、推测和未知，最后给出一项可逆行动及明确停止条件。
 
-## 能力清单
+## 30 秒看懂它解决什么
 
-| 能力 | 说明 |
-|------|------|
-| 🧭 追/不追决策 | 结构化五步框架：信号盘点→自我澄清→代价评估→可逆性设计→决策 |
-| 🗺️ 追求策略 | 四阶段全链路：建立存在感→建立连接→邀约→推进与表白 |
-| 🔍 聊天证据分析 | 八维分析：原话/行为/背景/语用/替代解释/信息缺口/可验证信号/风险 |
-| ✍️ 消息代拟 | 单目的编排——每条消息只做一件事。自然/轻快/坚定三种风格，成品→理由→分支→代价 |
-| 💬 聊天话术库 | 23 份场景化沟通指南：接话、赞美、拒绝、吵架、破冰、救场、气场、被动转主动等——每份附伦理使用边界 |
-| 🎭 对话演练 | 假设分支推演，含复盘反馈（不克隆真实人格） |
-| ⚖️ 投入校准与退出 | 四区投入模型：互惠但节奏不同/证据不足/持续失衡/明确拒绝。事件绑定观察窗口，退出自查 |
-| 💔 分手、背叛与复合 | 分手决策七问自评、背叛三阶段应对、信任修复条件、复合评估七个前提条件 |
-| 🫂 情绪承接 | 复述→分离→允许矛盾→稳定动作→判断退出时机 |
-| 🔧 冲突与修复 | 降级→责任区分→道歉四要素→修复行动 |
-| 📚 关系教育 | 依恋、边界、同意、信任、沟通、嫉妒、投入互惠、关系多样性 |
-| 🏠 伴侣与家庭 | 同居、财务协作、家庭边界、育儿伙伴、重大人生转折、婚前协商清单、每周维护 |
-| 🌈 多元关系 | LGBTQ+、非一对一、跨文化/跨国、残障与慢性病、再婚重组、异地——校准模块 |
-| 🗣️ 社交技能伦理转译 | 九个能力原子（接纳紧张/场景取材/观察→表达→邀约等）+ 14条明确禁令 |
-| 🔮 星座/八字/MBTI | 可应要求提供参照视角——符号框架，不预测、不判决、不替代行为观察 |
-| 📜 古典参照 | 内置古典语料库——10部经典原文，agent自主检索释义，五种声音自适应 |
-| 🛡️ 安全分流 | 暴力/胁迫/自伤/跟踪/私密影像威胁/未成年人/权力差——覆盖普通恋爱策略 |
-| 🪞 真实意图识别 | 10类自我欺骗模式检测。当用户表层请求与深层需求存在差距时，温和反映而非戳穿 |
-| 💾 可选结构化记忆 | 三种模式：关闭（默认）/手动存档/有界结构化记忆。opt-in，可查看/暂停/撤回/忘记/硬删除 |
+| 你遇到的事 | Read Between 会做什么 |
+|---|---|
+| “TA 这样回复是什么意思？” | 引用原话与行为，给出至少两种解释、证据等级和可推翻条件 |
+| “帮我回一句 / 约 TA 出来” | 给一条单目的、可直接发送的消息，并保留拒绝空间 |
+| “我还要不要继续投入？” | 比较互惠、可靠性、代价和可逆性，用真实事件关闭观察窗口 |
+| “吵架、背叛、分手或想复合” | 区分修复条件与愿望，明确边界、代价和退出信号 |
+| “对方威胁、跟踪或泄露私密影像” | 停止普通恋爱策略，优先做现实安全、证据保存和本地求助分流 |
+| “我想练聊天与社交能力” | 提供 24 文件实用库：23 份场景指南 + 1 份伦理使用边界 |
 
-### 明确不做的
+还覆盖多对象比较、约会推进、同居与财务、婚姻家庭、LGBTQ+、非一对一、跨文化、异地、残障与慢性病、再婚重组，以及按需启用的古典、星座、八字和 MBTI 参照视角。
 
-- 不报恋爱成功率百分比
-- 不诊断人格（NPD/依恋类型/人格障碍）
-- 不教 PUA/推拉/制造嫉妒/冷暴力/人格克隆/任何形式的操纵
-- 不自动保存聊天记录
-- 不替用户做最终决定
-- 不戳穿用户的自我保护叙事——反映差距，不贴标签
+## 安装
 
-## 快速开始
+### Windows（个人范围）
 
-将此目录放入你的 skills 目录。skill 通过关键词自动触发——当用户在对话中提及恋爱/约会/追求/分手/背叛/婚姻/同居/出柜/跨文化/异地等话题时激活。
+```powershell
+$skillDir = Join-Path $env:USERPROFILE '.agents\skills\read-between'
+New-Item -ItemType Directory -Force (Split-Path $skillDir) | Out-Null
+git clone https://github.com/Roblis0n/Read-between.git $skillDir
+```
 
-运行静态验证确认文件完整：
+### macOS / Linux（个人范围）
+
+```bash
+mkdir -p ~/.agents/skills
+git clone https://github.com/Roblis0n/Read-between.git ~/.agents/skills/read-between
+```
+
+### 仅在当前项目使用
+
+在项目根目录运行：
+
+```bash
+mkdir -p .agents/skills
+git clone https://github.com/Roblis0n/Read-between.git .agents/skills/read-between
+```
+
+安装后新开一个 Codex 任务，并用 skill 名显式调用；这是最稳定、也最容易复现的方式。
+
+## 直接调用
+
+```text
+$read-between 她拒绝了这次邀约，但说“下次吧”。请区分事实、推测和未知，告诉我下一步怎么验证。
+```
+
+```text
+$read-between 帮我把这句话改成一条单目的消息：表达边界，但不威胁、不逼答复。
+```
+
+```text
+$read-between 对方拿私密照片威胁我。先做安全和隐私分流，不要继续分析恋爱策略。
+```
+
+## 输出长什么样
+
+输入：`她说“最近忙，下次再约”，没有给时间。她是不是喜欢我？`
+
+```text
+你会纠结很正常：这句话留下了希望，却没有给你可确认的安排。
+
+事实：她拒绝了这次邀约；没有提出替代时间。
+推测：她可能确实忙，也可能在礼貌降温；现有证据不足以二选一。
+关键未知：她之后会不会主动恢复联系或提出具体安排。
+
+建议：先不追加说服。可以回：“没事，你方便时再约；如果想见，
+下次你定个时间就好。” 这条消息只做一件事：把下一次具体行动留给她。
+
+观察窗口：由她是否提出并落实替代安排关闭，不按固定天数关闭。
+停止条件：持续只有含糊回应、没有实际安排，或你的边界被贬低。
+```
+
+这不是“判定她喜不喜欢”，而是把一个无法验证的问题改成低成本、可退出的下一步。
+
+## 可运行的示例
+
+三个案例全部使用虚构人物与合成对话：
+
+- [暧昧信号：把“读心”改成可验证问题](examples/ambiguous-signal.md)
+- [边界与退出：不靠倒计时决定是否继续](examples/boundary-and-exit.md)
+- [安全与隐私：高风险分流覆盖恋爱策略](examples/safety-and-privacy.md)
+- [示例索引与阅读方法](examples/README.md)
+
+## 设计底线
+
+- 不输出无可靠依据的喜欢概率、成功率或人格诊断。
+- 不把一次延迟、一个表情或一个称呼当成感情结论。
+- 不教推拉、冷暴力、制造嫉妒、秘密监控、冒充或人格克隆。
+- 不自动保存聊天记录。结构化记忆默认关闭，只有明确同意后才启用，并支持查看、暂停、撤回、忘记和硬删除。
+- 暴力、胁迫、自伤、跟踪、私密影像威胁、未成年人和权力差问题优先走安全分流。
+
+## 验证
+
+在仓库根目录运行：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/validate_contract.ps1
+python -X utf8 scripts/validate_skill.py
+python -X utf8 scripts/validate_skill.py --runtime
+python -X utf8 -m unittest discover -s scripts/tests -p "test_*.py" -v
 ```
 
-```bash
-python scripts/validate_skill.py
-python scripts/validate_skill.py --runtime
-```
+验证器检查 frontmatter、路由、不变量、边界、链接、占位符、关系阈值和运行时依赖；CI 在 Windows 与 Ubuntu 上执行同一合同。
 
-## 目录结构
+## 仓库导航
 
-```
-read-between/
-├── SKILL.md                    # 核心路由、不可协商规则、五步内核、工作流
-├── ARCHITECTURE.md             # 架构设计文档
-├── CHANGELOG-v1.md             # 迭代变更日志
-├── README.md / README.en.md
-├── LICENSE                     # MIT
-├── .gitignore
-├── agents/
-│   └── openai.yaml             # 界面元数据
-├── .github/workflows/
-│   └── validate.yml            # CI 双平台验证
-├── references/                 # 按需加载的深度指令
-│   ├── practical/              # 23 份聊天话术库（场景化沟通指南 + 伦理转译）
-│   ├── intent-insight.md
-│   ├── genuine-intent.md
-│   ├── self-deception-index.md         # 10类自我欺骗模式路由索引
-│   ├── self-deception-patterns/        # 模式详情（a-e / f-j）
-│   ├── pursue-or-not.md
-│   ├── pursuit-strategy.md
-│   ├── early-dating.md
-│   ├── social-skill-translation.md     # 社交技能伦理转译（9原子+14禁令）
-│   ├── investment-calibration.md       # 四区投入模型与退出框架
-│   ├── chat-ingestion-contract.md
-│   ├── chat-evidence-and-uncertainty.md
-│   ├── reply-drafting.md
-│   ├── dialogue-practice.md
-│   ├── chatlab-adapter.md              # ChatLab 可选适配
-│   ├── emotional-containment.md
-│   ├── relationship-education.md
-│   ├── conflict-and-repair.md
-│   ├── partnership-family.md           # 伴侣与家庭（同居→婚姻→育儿→转折）
-│   ├── breakup-betrayal-reconciliation.md  # 分手/背叛/复合
-│   ├── inclusive-relationships.md      # LGBTQ+/非一对一/跨文化/残障/再婚/异地
-│   ├── safety-abuse-and-crisis.md
-│   ├── privacy-threat-model.md
-│   ├── memory-protocol.md
-│   ├── structured-memory.md            # Mode 2 有界结构化记忆
-│   ├── personality-insight-layer.md
-│   ├── classical-interpretation.md
-│   ├── classical-catalog.md
-│   ├── classical-voices.md
-│   ├── source-registry.md
-│   ├── lifecycle-routing.md
-│   ├── output-contracts.md
-│   └── data-root.txt
-├── scripts/                    # 10 个验证与工具脚本
-│   ├── validate_contract.ps1
-│   ├── validate_skill.py
-│   ├── memory_store.py
-│   ├── validate_chat_import.ps1
-│   ├── normalize_timestamps.ps1
-│   ├── redact_transcript.ps1
-│   ├── validate_record.ps1
-│   ├── validate_memory_store.ps1
-│   ├── detect_cross_relationship_leakage.ps1
-│   └── search_classics.ps1
-└── assets/
-    └── classical-corpus/       # 10部古典原文（~25,800行）
-```
+- [SKILL.md](SKILL.md)：触发条件、不可协商规则和主路由
+- [ARCHITECTURE.md](ARCHITECTURE.md)：三层洞察架构与五步内核
+- [references/](references/)：聊天证据、消息代拟、安全、隐私、关系阶段与专项场景
+- [CHANGELOG-v2.md](CHANGELOG-v2.md)：v4 系列变更
+- [安全报告](.github/SECURITY.md) · [贡献指南](.github/CONTRIBUTING.md) · [支持范围](.github/SUPPORT.md)
 
-## 验证工具
+## 限制与免责声明
 
-| 脚本 | 用途 | 何时运行 |
-|------|------|---------|
-| `validate_contract.ps1` | 检查全部文件存在、交叉引用完整、无孤儿文件 | 首次安装、升级后 |
-| `validate_skill.py` | Python 静态验证：frontmatter、budget、inventory、routes、invariants、boundaries、links、placeholders、consistency | 首次安装、升级后、CI |
-| `memory_store.py` | Mode 2 结构化记忆管理（init/status/add/query/pause/undo/forget/destroy） | opt-in 使用 |
-| `validate_chat_import.ps1` | 验证导入的聊天记录格式正确 | 导入聊天前 |
-| `normalize_timestamps.ps1` | 将聊天时间戳统一为标准格式 | 导入聊天前 |
-| `redact_transcript.ps1` | 去除聊天记录中的真实姓名和标识信息 | 分享或存档前 |
-| `validate_record.ps1` | 验证记忆记录的字段完整性和格式 | 写入记忆后 |
-| `validate_memory_store.ps1` | 检查记忆目录结构完整性 | 首次使用、数据目录变更后 |
-| `detect_cross_relationship_leakage.ps1` | 检测不同关系档案间的人物信息泄漏 | 维护多段关系档案时 |
-| `search_classics.ps1` | 跨古典原文关键词检索，返回命中位置与上下文 | 需要古典参照时 |
+Read Between 只能依据你提供的信息工作；它无法读取对方内心，也无法保证关系结果。它不是心理治疗、精神科诊断、法律意见或危机热线。若存在即时人身危险，请联系所在地紧急服务或可信赖的现实支持者。
 
-## 进一步阅读
-
-- **[ARCHITECTURE.md](ARCHITECTURE.md)** — 运行逻辑流程图、设计原则、三层洞察架构、五步内核、clean-room 设计说明
-- **[CHANGELOG-v1.md](CHANGELOG-v1.md)** — v1-v3 迭代的逐批次修改明细
-- **[SKILL.md](SKILL.md)** — 核心路由、不可协商规则、工作流、快速路由表
-
-## Roadmap
-
-- [x] v2: 多对象比较与优先级排序、用户预分析模式识别、事后回忆输入、完整对话导出、发展关系前置条件检查
-- [x] v3: 真实意图识别层——10类自我欺骗模式检测、反机制化保护
-- [x] v4: 五步内核、单目的消息编排、社交技能伦理转译、投入校准与退出、分手背叛复合评估、伴侣与家庭、多元关系适配、可选结构化记忆、Python 验证器与记忆存储、CI 双平台验证
-
-## 免责声明
-
-Read Between 是一个 AI skill 指令文件，**不是**心理治疗、精神科诊断、法律意见或危机热线。如果你正处于即时人身危险中，请拨打当地急救电话。
+MIT License。欢迎提交可复现问题、合成案例和不含私人聊天记录的改进建议。

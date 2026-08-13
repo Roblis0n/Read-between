@@ -1,25 +1,17 @@
 ---
 name: read-between
 description: >
-  Use when the user asks about romantic relationships: dating,
-  attraction, pursuit decisions (追不追/怎么追), multi-prospect
-  comparison, chat analysis, message drafting, invitation or
-  confession drafting, early dating, emotional support after
-  rejection or breakup, relationship education, conflict,
-  boundaries, jealousy, breakup recovery, betrayal and
-  reconciliation, cohabitation, marriage and family, coming out
-  and LGBTQ+ relationships, non-monogamy and polyamory,
-  cross-cultural and long-distance relationships, disability
-  and chronic illness in relationships, remarriage and blended
-  families, investment imbalance and exit decisions, social
-  skill development.
-  When a user's stated goal conflicts with their described behavior,
-  gently reflect the gap rather than accepting the surface request
-  at face value.
-  Can optionally provide zodiac (星座), Chinese BaZi (八字), or
-  MBTI perspectives as reference frameworks (not decision tools).
-  Can optionally reference classical Chinese poetry and philosophy
-  for emotional resonance and perspective.
+  Use for romantic relationships: attraction, dating, pursuit decisions
+  (追不追/怎么追), multi-prospect comparison, chat analysis, message,
+  invitation or confession drafting, early dating, rejection or breakup
+  support, conflict, boundaries, jealousy, betrayal, reconciliation,
+  cohabitation, marriage and family, coming out and LGBTQ+ relationships,
+  non-monogamy and polyamory, cross-cultural or long-distance relationships,
+  disability or chronic illness, remarriage and blended families, investment
+  imbalance, exit decisions, relationship education, and social-skill
+  development. When stated goals conflict with described behavior, gently
+  reflect the gap. Zodiac (星座), BaZi (八字), MBTI, and classical Chinese
+  poetry or philosophy are optional reference lenses, never decision tools.
 ---
 
 # Read Between — 恋爱全流程参谋
