@@ -52,7 +52,7 @@ small copy, or clinical imagery.
 - The new encoding regression test fails before the fix and passes after it.
 - Runtime/full validation, PowerShell contract validation, memory lifecycle,
   and all unit tests pass on Windows locally and in GitHub Actions.
-- Validator output contains no false TODO/FIXME self-warning.
+- Validator output contains no false placeholder-detector self-warning.
 - README versions and guide counts are consistent everywhere.
 - Exact installation and `$read-between` prompts work from documented paths.
 - Three synthetic examples demonstrate evidence, boundaries, privacy, and
