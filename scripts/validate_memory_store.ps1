@@ -1,4 +1,4 @@
-# validate_memory_store.ps1
+﻿# validate_memory_store.ps1
 # Validate the memory store directory: check structure, data-root integrity, and record consistency.
 param(
     [string]$DataRoot,

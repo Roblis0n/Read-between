@@ -1,4 +1,4 @@
-# search_classics.ps1
+﻿# search_classics.ps1
 # Search classical Chinese corpus for keywords, returning matching lines with context.
 # Part of the Read Between classical self-service layer.
 # Used by the agent for first-pass rough filtering before deep-reading original texts.

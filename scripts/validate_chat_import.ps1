@@ -1,4 +1,4 @@
-# validate_chat_import.ps1
+﻿# validate_chat_import.ps1
 # Validate chat import manifest: check required fields, message counts, speaker mapping, and format warnings.
 param(
     [Parameter(Mandatory=$true)]

@@ -9,23 +9,32 @@ on:
 jobs:
   validate:
     runs-on: ${{ matrix.os }}
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: '1'
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.10'
+
+      - name: Test validator CLI encoding
+        run: python -B -m unittest discover -s scripts/tests -v
 
       - name: Validate Skill (runtime)
         run: python scripts/validate_skill.py --runtime
 
       - name: Validate Skill (full)
         run: python scripts/validate_skill.py
+
+      - name: Parse and smoke-test all PowerShell entry points
+        run: python scripts/validate_powershell_compat.py --skill-root .
 
       - name: Validate Contract (PowerShell - Windows)
         if: runner.os == 'Windows'

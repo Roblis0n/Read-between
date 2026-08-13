@@ -1,4 +1,10 @@
 interface:
-  display_name: "Read Between 恋爱全流程参谋 v4"
-  short_description: "追不追→怎么追→追到之后怎么办。聊天证据分析、消息代拟（单目的编排）、24份场景话术库、约会策略、投入校准与退出、分手背叛复合、伴侣家庭、多元关系适配、社交技能伦理转译。可应要求提供星座/八字/MBTI参照或古典诗词哲学参照。"
-  default_prompt: "Use $read-between to help with relationship decisions, dating strategy, multi-prospect comparison, chat analysis, single-action message drafting, investment calibration and exit decisions, breakup/betrayal/reconciliation support, partnership and family guidance, inclusive relationship configurations, ethical social skill development, emotional support, zodiac/BaZi/MBTI perspectives (as reference frameworks, not decision tools), or classical Chinese poetry and philosophy for emotional resonance."
+  display_name: "Read Between"
+  short_description: "看清证据、边界与下一步的关系决策 skill"
+  icon_small: "./assets/icon-small.png"
+  icon_large: "./assets/icon-large.png"
+  brand_color: "#FFB86B"
+  default_prompt: "Use $read-between to separate facts from interpretations and choose one safe, honest next action."
+
+policy:
+  allow_implicit_invocation: false

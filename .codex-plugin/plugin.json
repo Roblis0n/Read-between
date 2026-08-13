@@ -1,0 +1,41 @@
+{
+  "name": "read-between",
+  "version": "4.2.0",
+  "description": "Privacy-first, evidence-aware relationship clarity, communication, boundaries, safety routing, and next actions.",
+  "author": {
+    "name": "Roblis0n",
+    "url": "https://github.com/Roblis0n"
+  },
+  "homepage": "https://github.com/Roblis0n/Read-between",
+  "repository": "https://github.com/Roblis0n/Read-between",
+  "license": "MIT",
+  "keywords": [
+    "relationships",
+    "communication",
+    "boundaries",
+    "privacy",
+    "safety"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Read Between",
+    "shortDescription": "Evidence-aware relationship clarity and next actions",
+    "longDescription": "Separate facts, interpretations, and unknowns; choose honest communication, event-bound next actions, boundaries, or safety routing without mind-reading or manipulation.",
+    "developerName": "Roblis0n",
+    "category": "Lifestyle",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/Roblis0n/Read-between",
+    "defaultPrompt": [
+      "Use $read-between to separate facts from interpretations and choose one safe, honest next action."
+    ],
+    "brandColor": "#FFB86B",
+    "composerIcon": "./assets/icon-small.png",
+    "logo": "./assets/icon-large.png",
+    "screenshots": [
+      "./assets/social-preview.png"
+    ]
+  }
+}

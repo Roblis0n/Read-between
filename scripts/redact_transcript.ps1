@@ -1,4 +1,4 @@
-# redact_transcript.ps1
+﻿# redact_transcript.ps1
 # De-identify chat transcripts: replace names, phone numbers, locations, and other PII with placeholders.
 param(
     [Parameter(Mandatory=$true)]

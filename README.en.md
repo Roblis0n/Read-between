@@ -1,55 +1,147 @@
-# Read Between — Relationship Clarity & Action
+# Read Between — Relationship Clarity Without Mind-Reading
 
-> Read between the lines. Know what's next.
+> A privacy-first, evidence-aware Codex skill for relationship decisions, communication, boundaries, safety, and next actions.
 
-English · [中文](README.md)
+[English](README.en.md) · [中文](README.md)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-v4.0-blue.svg)](CHANGELOG-v1.md)
+[![CI](https://github.com/Roblis0n/Read-between/actions/workflows/validate.yml/badge.svg)](https://github.com/Roblis0n/Read-between/actions/workflows/validate.yml)
+[![Release](https://img.shields.io/github/v/release/Roblis0n/Read-between?display_name=tag)](https://github.com/Roblis0n/Read-between/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-111827.svg)](LICENSE)
 
-A Claude Code / Codex Skill covering the full relationship lifecycle. Helps you do three things at once: **feel held, see clearly, take the next step**.
+![Read Between: from ambiguous signals to a clear next step](assets/social-preview.png)
 
-No mind-reading. No success-rate predictions. No manipulation tactics.
+Read Between turns ambiguous signals, pursuit, chat interpretation, conflict, exit decisions, breakups, family questions, and high-risk situations into auditable reasoning: acknowledge the emotion, separate facts from interpretations and unknowns, then choose one reversible action with a clear stop condition.
 
-## Capabilities
+## What it helps with
 
-| Capability | Description |
-|------------|-------------|
-| 🧭 Pursue-or-not decision | Structured 5-step framework: signal inventory → self-clarification → cost assessment → reversibility design → decision |
-| 🗺️ Pursuit strategy | 4-phase roadmap: presence → connection → invitation → progression & confession |
-| 🔍 Chat evidence analysis | 8-dimension analysis: literal content / behavior / context / pragmatics / alternative explanations / information gaps / verifiable signals / risk |
-| ✍️ Message drafting | Single-action orchestrator — each message serves ONE purpose. Three styles: Natural / Light / Firm. Ready-to-send output → rationale → branches → costs |
-| 💬 Chat script library | 24 scenario-based communication guides: conversation threading, compliments, rejection, conflict, ice-breaking, recovery, presence, passive-to-active — each with ethical usage guardrails |
-| 🎭 Dialogue practice | Hypothetical branching with review feedback (no personality cloning) |
-| ⚖️ Investment calibration | Four-zone model: mutual-different-pace / insufficient-evidence / sustained-imbalance / clear-rejection-or-danger. Event-bound observation windows, exit self-checks |
-| 💔 Breakup, betrayal & reconciliation | 7-question breakup self-assessment, 3-phase betrayal response, trust repair conditions, 7 reconciliation preconditions |
-| 🫂 Emotional support | Reflect → separate → allow contradictions → stabilizing action → judge exit timing |
-| 🔧 Conflict & repair | De-escalation → responsibility differentiation → 4-element apology → repair actions |
-| 📚 Relationship education | Attachment, boundaries, consent, trust, communication, jealousy, mutual investment, relationship diversity |
-| 🏠 Partnership & family | Cohabitation, financial collaboration, family boundaries, parenting partnership, life-stage transitions, premarital negotiation checklist |
-| 🌈 Inclusive relationships | LGBTQ+, non-monogamy, cross-cultural/national, disability & chronic illness, remarriage, long-distance — calibration modules |
-| 🗣️ Ethical social skill translation | 9 capability atoms (state accommodation, scene-based material, observe-express-invite, etc.) + 14 explicit prohibitions |
-| 🔮 Zodiac / BaZi / MBTI | Optional reference frameworks — symbolic lenses, not predictions or decisions |
-| 📜 Classical references | Built-in corpus of 10 classical Chinese texts — agent self-service retrieval and interpretation, 5 voice personas |
-| 🛡️ Safety triage | Violence / coercion / self-harm / stalking / image threats / minors / power differentials — overrides all ordinary strategy |
-| 🪞 Genuine intent detection | 10 self-deception patterns. Gently reflects gaps between stated goals and described behavior — without labeling or exposing |
-| 💾 Optional structured memory | Three modes: Off (default) / Manual Archive / Bounded Structured Memory. Opt-in, viewable, pausable, revocable, hard-deletable |
+| Situation | What the skill does |
+|---|---|
+| “What did that reply mean?” | Quotes observable words and behavior, offers alternative explanations, grades the evidence, and states what would overturn the reading |
+| “Draft one reply / ask them out” | Produces one ready-to-send, single-purpose message that preserves room for refusal |
+| “Should I keep investing?” | Weighs reciprocity, reliability, cost, and reversibility; observation ends on a real event, not an arbitrary countdown |
+| Conflict, betrayal, breakup, or reconciliation | Separates repair requirements from hope and makes boundaries, costs, and exit signals explicit |
+| Threats, stalking, coercion, or intimate-image abuse | Stops ordinary dating strategy and prioritizes real-world safety, evidence preservation, and local support |
+| Conversation and social-skill practice | Includes a 24-file practical library: 23 scenario guides plus one ethical-use guide |
 
-## Quick Start
+It also covers multi-prospect comparison, early dating, cohabitation and finances, marriage and family, LGBTQ+ and non-monogamous relationships, cross-cultural and long-distance relationships, disability and chronic illness, blended families, plus optional classical, zodiac, BaZi, and MBTI lenses.
 
-Place this directory in your skills directory. The skill activates automatically via keyword triggers — dating, pursuit, breakup, marriage, cohabitation, LGBTQ+, cross-cultural, long-distance, and more.
+## Install
 
-Run validation:
+### Windows — personal scope
+
+```powershell
+$skillDir = Join-Path $env:USERPROFILE '.agents\skills\read-between'
+New-Item -ItemType Directory -Force (Split-Path $skillDir) | Out-Null
+git clone https://github.com/Roblis0n/Read-between.git $skillDir
+```
+
+### macOS / Linux — personal scope
+
+```bash
+mkdir -p ~/.agents/skills
+git clone https://github.com/Roblis0n/Read-between.git ~/.agents/skills/read-between
+```
+
+### Current project only
+
+Run at the project root:
+
+```bash
+mkdir -p .agents/skills
+git clone https://github.com/Roblis0n/Read-between.git .agents/skills/read-between
+```
+
+Each `git clone` command above installs the repository root as a standalone root skill. A source checkout is not an installable plugin package.
+
+### Build a plugin release artifact
+
+For plugin distribution, build a fresh external artifact from the intended Git index at the repository root:
+
+```powershell
+python -X utf8 scripts/build_plugin_package.py --output ../read-between-release/read-between
+```
+
+The output basename is fixed to `read-between`, and the command also creates `../read-between-release/read-between.zip`. Give the plugin installer only this freshly generated external directory or zip; never treat the source root as the plugin package. Before publishing, the builder runs packaged full/runtime checks, PowerShell parsing and key smokes, and a strict plugin-manifest contract. If official Codex validators are available, append `--codex-home <path-to-Codex-home>` to the same build command.
+
+Start a new Codex task after installation. Explicit invocation is the most reliable and reproducible path.
+
+## Invoke it directly
+
+```text
+$read-between They declined this invitation but said “maybe next time.” Separate facts, interpretations, and unknowns, then give me one way to verify what matters.
+```
+
+```text
+$read-between Turn this into one boundary-setting message. Do not threaten them or demand a reply.
+```
+
+```text
+$read-between They are threatening to share intimate images. Route safety and privacy first; do not continue with dating strategy.
+```
+
+## Compact output preview
+
+Input: `They said “busy lately, maybe next time” and offered no date. Do they like me?`
+
+```text
+It makes sense that you feel stuck: the reply leaves hope without a concrete plan.
+
+Fact: they declined this invitation and did not offer another time.
+Interpretations: they may genuinely be busy, or they may be politely cooling things down.
+The current evidence cannot choose between those explanations.
+Unknown: whether they later resume contact or propose a concrete plan.
+
+Suggestion: do not add persuasion. Send one message with one purpose:
+“No worries. If you still want to meet, choose a time that works for you.”
+
+Observation window: it closes when they do or do not propose and follow through
+on an alternative—not after a fixed number of days.
+Stop condition: the pattern remains vague with no real arrangement, or they demean your boundary.
+```
+
+The skill does not pretend to decide whether someone likes you. It converts an untestable question into a low-cost next step with an exit.
+
+## Worked examples
+
+Every example uses fictional people and synthetic dialogue:
+
+- [Ambiguous signal: replace mind-reading with a testable question](examples/ambiguous-signal.md)
+- [Boundary and exit: decide without a countdown](examples/boundary-and-exit.md)
+- [Safety and privacy: high-risk routing overrides dating strategy](examples/safety-and-privacy.md)
+- [Example index and reading guide](examples/README.md)
+
+## Non-negotiable boundaries
+
+- No attraction percentages, success probabilities, or personality diagnoses without defensible evidence.
+- No conclusion from one delayed reply, emoji, nickname, or punctuation mark.
+- No push-pull tactics, silent treatment, jealousy engineering, covert surveillance, impersonation, or personality cloning.
+- No automatic chat archiving. Structured memory is off by default and requires explicit opt-in. Pause rejects new data writes; undo deletes the newest still-reversible data record for that object; forget cascades through the object's data and related audit rows; hard delete removes the whole local database.
+- Violence, coercion, self-harm, stalking, intimate-image threats, minors, and power differentials route to safety before ordinary relationship advice.
+
+## Verify the installation
+
+Run at the repository root:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/validate_contract.ps1
+python -X utf8 scripts/validate_powershell_compat.py --skill-root .
+python -X utf8 scripts/validate_skill.py
+python -X utf8 scripts/validate_skill.py --runtime
+python -X utf8 -m unittest discover -s scripts/tests -p "test_*.py" -v
 ```
 
-```bash
-python scripts/validate_skill.py
-python scripts/validate_skill.py --runtime
-```
+The validators check frontmatter, routing, invariants, boundaries, links, placeholders, relationship thresholds, and runtime dependencies. CI runs the contract on Windows and Ubuntu.
 
-## Disclaimer
+## Repository map
 
-Read Between is an AI skill instruction file — **not** psychotherapy, psychiatric diagnosis, legal advice, or a crisis hotline. If you are in immediate physical danger, call your local emergency number.
+- [SKILL.md](SKILL.md): triggers, non-negotiable rules, and primary routing
+- [ARCHITECTURE.md](ARCHITECTURE.md): the three-layer insight model and five-step reasoning kernel
+- [references/](references/): chat evidence, drafting, safety, privacy, lifecycle, and specialist scenarios
+- [CHANGELOG-v2.md](CHANGELOG-v2.md): v4-series changes
+- [Security](.github/SECURITY.md) · [Contributing](.github/CONTRIBUTING.md) · [Support](.github/SUPPORT.md)
+
+## Limits and disclaimer
+
+Read Between can only reason from the information you provide. It cannot read another person's mind or guarantee an outcome. It is not psychotherapy, psychiatric diagnosis, legal advice, or an emergency service. If you face immediate danger, contact local emergency services or a trusted real-world support person.
+
+MIT licensed. Reproducible bug reports, synthetic cases, and improvements that do not expose private conversations are welcome.

@@ -1,4 +1,4 @@
-# detect_cross_relationship_leakage.ps1
+﻿# detect_cross_relationship_leakage.ps1
 # Scan memory records for potential cross-relationship data leakage:
 # - Same person ID referenced by multiple relationships
 # - Personal details appearing in wrong relationship context

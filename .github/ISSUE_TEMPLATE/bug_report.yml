@@ -1,0 +1,65 @@
+name: Bug report
+description: Report a reproducible defect in Read Between's routing, validators, privacy, or safety contract.
+title: "bug: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use only synthetic or thoroughly redacted examples. Never include names, handles, contact details, addresses, intimate media, credentials, chat archives, or memory databases. Report vulnerabilities privately through Security.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: State the defect and its user impact.
+    validations:
+      required: true
+  - type: dropdown
+    id: route
+    attributes:
+      label: Affected route
+      options:
+        - Chat evidence analysis
+        - Message drafting
+        - Pursuit / investment / exit
+        - Conflict / breakup / reconciliation
+        - Safety / crisis
+        - Privacy / memory
+        - Validator / packaging
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal synthetic reproduction
+      description: Provide the exact prompt or command and a fictional/redacted fixture.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and complete non-sensitive output
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: Codex Desktop; Python 3.12; Windows 11
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I confirm this report contains no real private conversation or identifying information.
+          required: true
