@@ -470,7 +470,10 @@ class MemoryStoreBehaviorTests(unittest.TestCase):
             connection.set_authorizer(deny_second_alter)
             with self.assertRaises(sqlite3.DatabaseError):
                 memory_store.migrate_schema(connection)
-            connection.set_authorizer(None)
+            # Python 3.10's sqlite3 wrapper does not reliably clear an
+            # authorizer with None on every platform. Install an explicit
+            # allow-all callback before inspecting the rolled-back schema.
+            connection.set_authorizer(lambda *_args: sqlite3.SQLITE_OK)
             columns = {
                 row[1] for row in connection.execute("PRAGMA table_info(audit_log)")
             }
