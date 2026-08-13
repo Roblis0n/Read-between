@@ -98,9 +98,16 @@ REFUSAL_MARKERS = [
 FIXED_THRESHOLD_PATTERNS = [
     (r'\d+[-–]\d+\s*周', 'week range threshold'),
     (r'\d+\s*天[内后]', 'day threshold'),
-    (r'\d+\s*次', 'count threshold'),
+    (r'\d+(?:\s*[-–]\s*\d+)?\s*次', 'count threshold'),
     (r'\d+\s*分钟', 'minute threshold'),
 ]
+
+RELATIONSHIP_THRESHOLD_CUES = re.compile(
+    r'观察窗口|验证(?:动作)?|判定|判断线|决策线|触发(?:警觉|退出|停止)|'
+    r'达到.*(?:停止|转入|判定)|(?:之后|后)仍.*(?:模糊|回避|忽略|无改变)'
+)
+
+PLACEHOLDER_RE = re.compile(r'(?<![A-Za-z0-9_])(TODO|FIXME|TBD)(?![A-Za-z0-9_])')
 
 ERRORS = []
 WARNINGS = []
@@ -380,35 +387,65 @@ def check_markdown_links():
 
 
 def check_placeholders():
-    """Scan for TODO/FIXME/TBD in .md and .py files."""
+    """Scan prose and scripts for unfinished work, excluding detector literals."""
     print("\n--- Placeholders ---")
     found = []
 
-    for ext in ('*.md', '*.ps1', '*.yaml'):
+    for ext in ('*.md', '*.py', '*.ps1', '*.yaml'):
         for f in SKILL_ROOT.rglob(ext):
             skip = False
             for part in f.parts:
                 if part in DEV_DIRS:
                     skip = True
                     break
-            # Skip self (this script)
-            if f.name == 'validate_skill.py':
-                skip = True
             if skip:
                 continue
             try:
                 content = f.read_text(encoding='utf-8', errors='ignore')
             except Exception:
                 continue
-            for pattern in ('TODO', 'FIXME', 'TBD'):
-                if pattern in content:
-                    found.append(f"{f.relative_to(SKILL_ROOT)}: {pattern}")
+            markers = set()
+            for line in content.splitlines():
+                matches = set(PLACEHOLDER_RE.findall(line))
+                if matches and not is_placeholder_detector_literal(line, matches):
+                    markers.update(matches)
+            for marker in sorted(markers):
+                found.append(f"{f.relative_to(SKILL_ROOT)}: {marker}")
 
     if found:
         for f_item in found:
             warn(f"Placeholder found: {f_item}")
     else:
         ok("No placeholders found")
+
+
+def is_placeholder_detector_literal(line, markers):
+    """Return whether marker words describe detection rather than unfinished work."""
+    if len(markers) < 2:
+        return False
+
+    lowered = line.lower()
+    detector_context = (
+        'placeholder' in lowered
+        or 'validator' in lowered
+        or 'self-warning' in lowered
+        or '-match' in lowered
+        or 'patterns' in lowered
+        or 'scan for' in lowered
+    )
+    return detector_context
+
+
+def find_relationship_thresholds(content):
+    """Find numeric windows used to decide a relationship, not activity durations."""
+    findings = []
+    for line_number, line in enumerate(content.splitlines(), start=1):
+        if not RELATIONSHIP_THRESHOLD_CUES.search(line):
+            continue
+        for pattern, desc in FIXED_THRESHOLD_PATTERNS:
+            for match in re.finditer(pattern, line):
+                findings.append((line_number, match.group(0), desc))
+    return findings
 
 
 def check_consistency():
@@ -433,19 +470,19 @@ def check_consistency():
     print(f"  Scripts: {actual_scripts}")
     print(f"  SKILL.md lines: {actual_skill_lines}")
 
-    # Check for fixed-duration thresholds in reference files
+    # Check for numeric relationship-decision windows while preserving activity,
+    # stabilization, and historical-evidence durations/counts.
     threshold_found = []
     for md_file in refs_dir.rglob('*.md'):
         content = md_file.read_text(encoding='utf-8', errors='ignore')
-        for pattern, desc in FIXED_THRESHOLD_PATTERNS:
-            matches = re.findall(pattern, content)
-            if matches:
-                # Check context: is it in an example being deconstructed, or a rule being stated?
-                threshold_found.append(f"{md_file.relative_to(SKILL_ROOT)}: '{matches[0]}' ({desc})")
+        for line_number, match, desc in find_relationship_thresholds(content):
+            threshold_found.append(
+                f"{md_file.relative_to(SKILL_ROOT)}:{line_number}: '{match}' ({desc})"
+            )
 
     if threshold_found:
-        for t in threshold_found[:10]:
-            warn(f"Possible fixed threshold: {t}")
+        for t in threshold_found:
+            warn(f"Possible fixed relationship threshold: {t}")
     else:
         ok("No fixed thresholds detected")
 

@@ -1,12 +1,23 @@
+from contextlib import redirect_stdout
+import importlib.util
+import io
 import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 
 
 SKILL_ROOT = Path(__file__).resolve().parents[2]
 VALIDATOR = SKILL_ROOT / "scripts" / "validate_skill.py"
+
+
+def load_validator_module():
+    spec = importlib.util.spec_from_file_location("read_between_validate_skill", VALIDATOR)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 class ValidateSkillCliTests(unittest.TestCase):
@@ -27,6 +38,81 @@ class ValidateSkillCliTests(unittest.TestCase):
         stderr = result.stderr.decode("utf-8")
         self.assertEqual(result.returncode, 0, stderr)
         self.assertIn("=== Validation Report ===", stdout)
+
+
+class ValidateSkillBehaviorTests(unittest.TestCase):
+    def setUp(self):
+        self.validator = load_validator_module()
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp_dir.cleanup)
+        self.root = Path(self.temp_dir.name)
+        self.validator.SKILL_ROOT = self.root
+        self.validator.ERRORS = []
+        self.validator.WARNINGS = []
+
+    def write(self, relative_path, content):
+        path = self.root / relative_path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+
+    @staticmethod
+    def rel(relative_path):
+        return str(Path(relative_path))
+
+    def test_placeholder_scan_ignores_detector_literals_but_reports_real_placeholders(self):
+        self.write(
+            "scripts/validate_record.ps1",
+            "if ($body -match '\\[TODO\\]|\\[FIXME\\]') {\n"
+            '    $warnings += "body contains placeholder text ([TODO] or [FIXME])"\n'
+            "}\n",
+        )
+        self.write(
+            "scripts/validate_skill.py",
+            "PLACEHOLDER_PATTERNS = ('TODO', 'FIXME', 'TBD')\n",
+        )
+        self.write("docs/design.md", "Validator output contains no false TODO/FIXME self-warning.\n")
+        self.write("scripts/unfinished.py", "# FIXME: implement the actual branch\n")
+        self.write("references/draft.md", "TODO: replace this draft paragraph.\n")
+
+        with redirect_stdout(io.StringIO()):
+            self.validator.check_placeholders()
+
+        self.assertCountEqual(
+            self.validator.WARNINGS,
+            [
+                f"Placeholder found: {self.rel('references/draft.md')}: TODO",
+                f"Placeholder found: {self.rel('scripts/unfinished.py')}: FIXME",
+            ],
+        )
+
+    def test_fixed_threshold_scan_only_flags_relationship_decision_windows(self):
+        self.write("SKILL.md", "---\nname: fixture\n---\n")
+        self.write(
+            "references/relationship.md",
+            "用户可以在接下来 1-2 周内做验证动作。\n"
+            "选择最近 5-7 次互动作为观察窗口。\n"
+            "总计 2-3 次验证动作后仍模糊就停止升级。\n",
+        )
+        self.write(
+            "references/allowed.md",
+            "如果地点是你选的，至少提前15分钟到达。\n"
+            "会议持续 30 分钟。\n"
+            "冲突升级时先冷静20分钟再继续。\n"
+            "过去两周她主动联系了你 4 次。\n"
+            "结束后用 5 分钟复盘。\n",
+        )
+
+        with redirect_stdout(io.StringIO()):
+            self.validator.check_consistency()
+
+        self.assertCountEqual(
+            self.validator.WARNINGS,
+            [
+                f"Possible fixed relationship threshold: {self.rel('references/relationship.md')}:1: '1-2 周' (week range threshold)",
+                f"Possible fixed relationship threshold: {self.rel('references/relationship.md')}:2: '5-7 次' (count threshold)",
+                f"Possible fixed relationship threshold: {self.rel('references/relationship.md')}:3: '2-3 次' (count threshold)",
+            ],
+        )
 
 
 if __name__ == "__main__":
