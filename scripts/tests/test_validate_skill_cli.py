@@ -151,6 +151,50 @@ class ValidateSkillBehaviorTests(unittest.TestCase):
             ],
         )
 
+    def test_fixed_threshold_scan_inherits_distant_current_heading_without_crossing_sections(self):
+        self.write("SKILL.md", "---\nname: fixture\n---\n")
+        self.write(
+            "references/sections.md",
+            "## 关系判断\n"
+            "先整理事实。\n"
+            "再记录未知。\n"
+            "最后核对假设。\n"
+            "连续 3 次后停止。\n"
+            "## 约会活动\n"
+            "流程按现场需要调整。\n"
+            "5 分钟。\n",
+        )
+
+        with redirect_stdout(io.StringIO()):
+            self.validator.check_consistency()
+
+        self.assertEqual(
+            self.validator.WARNINGS,
+            [
+                f"Possible fixed relationship threshold: {self.rel('references/sections.md')}:5: '3 次' (count threshold)",
+            ],
+        )
+
+    def test_fixed_threshold_scan_classifies_each_same_line_match_by_local_purpose(self):
+        self.write("SKILL.md", "---\nname: fixture\n---\n")
+        self.write(
+            "references/mixed-purpose.md",
+            "## 关系判断\n"
+            "先冷静 20 分钟；如果连续 3 次邀约仍无回应，就停止追求。\n"
+            "先练习 20 分钟；如果连续 4 次互动仍无变化，就停止投入。\n",
+        )
+
+        with redirect_stdout(io.StringIO()):
+            self.validator.check_consistency()
+
+        self.assertCountEqual(
+            self.validator.WARNINGS,
+            [
+                f"Possible fixed relationship threshold: {self.rel('references/mixed-purpose.md')}:2: '3 次' (count threshold)",
+                f"Possible fixed relationship threshold: {self.rel('references/mixed-purpose.md')}:3: '4 次' (count threshold)",
+            ],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -531,16 +531,54 @@ def bounded_markdown_context(lines, line_index):
     start = max(0, line_index - THRESHOLD_CONTEXT_RADIUS)
     end = min(len(lines), line_index + THRESHOLD_CONTEXT_RADIUS + 1)
 
-    for index in range(line_index - 1, start - 1, -1):
+    heading_index = None
+    for index in range(line_index, -1, -1):
         if lines[index].lstrip().startswith('#'):
-            start = index
+            heading_index = index
             break
+    if heading_index is not None:
+        start = max(start, heading_index)
+
     for index in range(line_index + 1, end):
         if lines[index].lstrip().startswith('#'):
             end = index
             break
 
-    return '\n'.join(lines[start:end])
+    context_lines = lines[start:end]
+    if heading_index is not None and heading_index < start:
+        context_lines = [lines[heading_index], *context_lines]
+    return '\n'.join(context_lines)
+
+
+def boundary_between_numeric_matches(line, left_match, right_match):
+    """Choose a clause boundary between adjacent numeric matches."""
+    gap_start = left_match.end()
+    gap_end = right_match.start()
+    separators = list(re.finditer(r'[，,；;。.!！？?：:]', line[gap_start:gap_end]))
+    if separators:
+        midpoint = (gap_start + gap_end) / 2
+        separator = min(
+            separators,
+            key=lambda item: abs(gap_start + item.end() - midpoint),
+        )
+        return gap_start + separator.end()
+    return (gap_start + gap_end) // 2
+
+
+def numeric_match_local_context(line, ordered_matches, match_index):
+    """Return the portion of a line that belongs to one numeric match."""
+    match = ordered_matches[match_index][0]
+    start = 0
+    end = len(line)
+    if match_index:
+        start = boundary_between_numeric_matches(
+            line, ordered_matches[match_index - 1][0], match
+        )
+    if match_index + 1 < len(ordered_matches):
+        end = boundary_between_numeric_matches(
+            line, match, ordered_matches[match_index + 1][0]
+        )
+    return line[start:end]
 
 
 def numeric_match_is_entire_item(line, match):
@@ -564,10 +602,11 @@ def is_activity_or_historical_evidence(line):
     return False
 
 
-def is_relationship_decision_threshold(lines, line_index, match):
+def is_relationship_decision_threshold(lines, line_index, match, local_context=None):
     """Classify a numeric match from its purpose and bounded Markdown context."""
     line = lines[line_index]
-    if is_activity_or_historical_evidence(line):
+    local_context = line if local_context is None else local_context
+    if is_activity_or_historical_evidence(local_context):
         return False
 
     context = bounded_markdown_context(lines, line_index)
@@ -577,7 +616,7 @@ def is_relationship_decision_threshold(lines, line_index, match):
         return False
 
     return bool(
-        LOCAL_THRESHOLD_DECISION_CUES.search(line)
+        LOCAL_THRESHOLD_DECISION_CUES.search(local_context)
         or numeric_match_is_entire_item(line, match)
     )
 
@@ -587,10 +626,19 @@ def find_relationship_thresholds(content):
     findings = []
     lines = content.splitlines()
     for line_index, line in enumerate(lines):
+        ordered_matches = []
         for pattern, desc in FIXED_THRESHOLD_PATTERNS:
             for match in re.finditer(pattern, line):
-                if is_relationship_decision_threshold(lines, line_index, match):
-                    findings.append((line_index + 1, match.group(0), desc))
+                ordered_matches.append((match, desc))
+        ordered_matches.sort(key=lambda item: item[0].start())
+        for match_index, (match, desc) in enumerate(ordered_matches):
+            local_context = numeric_match_local_context(
+                line, ordered_matches, match_index
+            )
+            if is_relationship_decision_threshold(
+                lines, line_index, match, local_context
+            ):
+                findings.append((line_index + 1, match.group(0), desc))
     return findings
 
 
