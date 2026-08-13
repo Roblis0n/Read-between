@@ -65,7 +65,7 @@ Read Between 是覆盖"追不追 → 怎么追 → 追到之后怎么办"全链�
 - 消息代拟 → `references/reply-drafting.md`
 - 对话演练 → `references/dialogue-practice.md`
 - ChatLab 适配 → `references/chatlab-adapter.md`
-- 聊天话术库 → `references/practical/`（24 份场景化话术指南，按需加载）
+- 聊天话术库 → `references/practical/`（共 24 文件：23 份场景指南 + 1 份伦理使用边界，按需加载）
 
 **关系支撑**：
 - 情绪承接与稳定 → `references/emotional-containment.md`

@@ -51,6 +51,18 @@ mkdir -p .agents/skills
 git clone https://github.com/Roblis0n/Read-between.git .agents/skills/read-between
 ```
 
+以上三种 `git clone` 都把仓库根目录安装为独立的 root skill；源码检出目录不是可直接分发的插件包。
+
+### 构建插件发行产物
+
+如需插件格式，请在仓库根目录从准备发布的 Git index 构建一个全新的外部产物：
+
+```powershell
+python -X utf8 scripts/build_plugin_package.py --output ../read-between-release/read-between
+```
+
+输出目录的 basename 固定为 `read-between`，并同时生成 `../read-between-release/read-between.zip`。只把这次新建的外部目录或 zip 交给插件安装流程；不要把源码根目录当插件包。构建器会在发布前验证包内 full/runtime 合同、PowerShell 解析与关键 smoke，以及严格的插件 manifest；若本机有 Codex 官方验证器，可在同一条构建命令末尾增加 `--codex-home <Codex home 路径>`。
+
 安装后新开一个 Codex 任务，并用 skill 名显式调用；这是最稳定、也最容易复现的方式。
 
 ## 直接调用
@@ -101,7 +113,7 @@ $read-between 对方拿私密照片威胁我。先做安全和隐私分流，不
 - 不输出无可靠依据的喜欢概率、成功率或人格诊断。
 - 不把一次延迟、一个表情或一个称呼当成感情结论。
 - 不教推拉、冷暴力、制造嫉妒、秘密监控、冒充或人格克隆。
-- 不自动保存聊天记录。结构化记忆默认关闭，只有明确同意后才启用，并支持查看、暂停、撤回、忘记和硬删除。
+- 不自动保存聊天记录。结构化记忆默认关闭，只有明确同意后才启用；暂停会拒绝新数据写入，“撤回”会删除该对象最新一条仍可逆的数据记录，“忘记”会级联删除该对象及相关审计，硬删除会移除整个本地数据库。
 - 暴力、胁迫、自伤、跟踪、私密影像威胁、未成年人和权力差问题优先走安全分流。
 
 ## 验证
@@ -110,6 +122,7 @@ $read-between 对方拿私密照片威胁我。先做安全和隐私分流，不
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/validate_contract.ps1
+python -X utf8 scripts/validate_powershell_compat.py --skill-root .
 python -X utf8 scripts/validate_skill.py
 python -X utf8 scripts/validate_skill.py --runtime
 python -X utf8 -m unittest discover -s scripts/tests -p "test_*.py" -v

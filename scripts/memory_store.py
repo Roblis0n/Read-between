@@ -39,56 +39,81 @@ VALID_EVENT_TYPES = (
     'agreement', 'other'
 )
 
-SCHEMA_SQL = """
-CREATE TABLE IF NOT EXISTS objects (
-    id TEXT PRIMARY KEY,
-    code_name TEXT NOT NULL,
-    created_at TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'active'
-);
+SCHEMA_VERSION = 3
+CREATE_STATEMENTS = (
+    """
+    CREATE TABLE IF NOT EXISTS objects (
+        id TEXT PRIMARY KEY,
+        code_name TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'active'
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS events (
+        id TEXT PRIMARY KEY,
+        object_id TEXT NOT NULL REFERENCES objects(id) ON DELETE CASCADE,
+        timestamp TEXT NOT NULL,
+        event_type TEXT NOT NULL,
+        summary TEXT NOT NULL,
+        source TEXT NOT NULL,
+        confidence TEXT NOT NULL DEFAULT 'MEDIUM'
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS facts (
+        id TEXT PRIMARY KEY,
+        object_id TEXT NOT NULL REFERENCES objects(id) ON DELETE CASCADE,
+        fact TEXT NOT NULL,
+        source_category TEXT NOT NULL,
+        verified TEXT NOT NULL DEFAULT 'unverified',
+        created_at TEXT NOT NULL,
+        superseded_by TEXT
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS hypotheses (
+        id TEXT PRIMARY KEY,
+        object_id TEXT NOT NULL REFERENCES objects(id) ON DELETE CASCADE,
+        hypothesis TEXT NOT NULL,
+        confidence TEXT NOT NULL DEFAULT 'LOW',
+        basis TEXT,
+        falsification TEXT,
+        created_at TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'active'
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS audit_log (
+        id TEXT PRIMARY KEY,
+        timestamp TEXT NOT NULL,
+        action TEXT NOT NULL,
+        object_id TEXT REFERENCES objects(id) ON DELETE CASCADE,
+        detail TEXT,
+        target_table TEXT,
+        target_id TEXT,
+        reversible INTEGER NOT NULL DEFAULT 0,
+        reversed_at TEXT
+    )
+    """,
+)
 
-CREATE TABLE IF NOT EXISTS events (
-    id TEXT PRIMARY KEY,
-    object_id TEXT NOT NULL REFERENCES objects(id) ON DELETE CASCADE,
-    timestamp TEXT NOT NULL,
-    event_type TEXT NOT NULL,
-    summary TEXT NOT NULL,
-    source TEXT NOT NULL,
-    confidence TEXT NOT NULL DEFAULT 'MEDIUM'
-);
+AUDIT_MIGRATION_COLUMNS = (
+    ("target_table", "TEXT"),
+    ("target_id", "TEXT"),
+    ("reversible", "INTEGER NOT NULL DEFAULT 0"),
+    ("reversed_at", "TEXT"),
+)
 
-CREATE TABLE IF NOT EXISTS facts (
-    id TEXT PRIMARY KEY,
-    object_id TEXT NOT NULL REFERENCES objects(id) ON DELETE CASCADE,
-    fact TEXT NOT NULL,
-    source_category TEXT NOT NULL,
-    verified TEXT NOT NULL DEFAULT 'unverified',
-    created_at TEXT NOT NULL,
-    superseded_by TEXT
-);
+REVERSIBLE_TABLES = {
+    "events": "Event",
+    "facts": "Fact",
+    "hypotheses": "Hypothesis",
+}
 
-CREATE TABLE IF NOT EXISTS hypotheses (
-    id TEXT PRIMARY KEY,
-    object_id TEXT NOT NULL REFERENCES objects(id) ON DELETE CASCADE,
-    hypothesis TEXT NOT NULL,
-    confidence TEXT NOT NULL DEFAULT 'LOW',
-    basis TEXT,
-    falsification TEXT,
-    created_at TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'active'
-);
 
-CREATE TABLE IF NOT EXISTS audit_log (
-    id TEXT PRIMARY KEY,
-    timestamp TEXT NOT NULL,
-    action TEXT NOT NULL,
-    object_id TEXT,
-    detail TEXT
-);
-
-PRAGMA journal_mode=WAL;
-PRAGMA foreign_keys=ON;
-"""
+class MemoryStoreError(RuntimeError):
+    """Raised when a requested memory operation would violate the contract."""
 
 
 def get_db_paths(db_path_str):
@@ -121,6 +146,134 @@ def now_iso():
     return datetime.now(timezone.utc).isoformat()
 
 
+def schema_is_current(conn):
+    tables = {
+        row[0]
+        for row in conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'"
+        )
+    }
+    required_tables = {"objects", "events", "facts", "hypotheses", "audit_log"}
+    if not required_tables.issubset(tables):
+        return False
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(audit_log)")}
+    required_columns = {name for name, _definition in AUDIT_MIGRATION_COLUMNS}
+    version = conn.execute("PRAGMA user_version").fetchone()[0]
+    return version >= SCHEMA_VERSION and required_columns.issubset(columns)
+
+
+def migrate_schema(conn):
+    """Create or migrate the schema atomically on an already-open connection."""
+    if schema_is_current(conn):
+        return
+    previous_version = conn.execute("PRAGMA user_version").fetchone()[0]
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        for statement in CREATE_STATEMENTS:
+            conn.execute(statement)
+
+        columns = {
+            row[1] for row in conn.execute("PRAGMA table_info(audit_log)")
+        }
+        for name, definition in AUDIT_MIGRATION_COLUMNS:
+            if name not in columns:
+                conn.execute(
+                    f"ALTER TABLE audit_log ADD COLUMN {name} {definition}"
+                )
+
+        # Old audit rows did not identify their target record and duplicated
+        # sensitive content. Keep action/timestamp/object metadata, remove the
+        # copied body, and leave those rows explicitly non-reversible.
+        if previous_version < 2:
+            conn.execute(
+                "UPDATE audit_log SET detail=?, reversible=0 "
+                "WHERE target_table IS NULL AND target_id IS NULL",
+                ("Legacy audit retained without content; not reversible",),
+            )
+
+        # A historical forget implementation could delete an object while
+        # foreign keys were disabled, leaving sensitive orphan rows behind.
+        # Upgrade restores the promised forget semantics transactionally.
+        for table in ("events", "facts", "hypotheses"):
+            conn.execute(
+                f"DELETE FROM {table} WHERE NOT EXISTS "
+                f"(SELECT 1 FROM objects WHERE objects.id={table}.object_id)"
+            )
+        conn.execute(
+            "DELETE FROM audit_log WHERE object_id IS NOT NULL AND NOT EXISTS "
+            "(SELECT 1 FROM objects WHERE objects.id=audit_log.object_id)"
+        )
+        conn.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+
+
+def connect_database(db_path):
+    """Open a database with foreign-key enforcement and current schema."""
+    conn = sqlite3.connect(str(db_path))
+    try:
+        conn.execute("PRAGMA foreign_keys=ON")
+        enabled = conn.execute("PRAGMA foreign_keys").fetchone()[0]
+        if enabled != 1:
+            raise MemoryStoreError("Could not enable SQLite foreign-key enforcement.")
+        conn.execute("PRAGMA busy_timeout=5000")
+        migrate_schema(conn)
+        return conn
+    except Exception:
+        conn.close()
+        raise
+
+
+def begin_write(conn):
+    conn.execute("BEGIN IMMEDIATE")
+
+
+def require_object(conn, object_id, required_status=None):
+    row = conn.execute(
+        "SELECT id, code_name, status FROM objects WHERE id=?", (object_id,)
+    ).fetchone()
+    if row is None:
+        raise MemoryStoreError(f"Object not found: {object_id}")
+    if required_status is not None and row[2] != required_status:
+        if row[2] == "paused":
+            raise MemoryStoreError(
+                f"Object {object_id} is paused; resume it before recording data."
+            )
+        raise MemoryStoreError(
+            f"Object {object_id} is {row[2]}; expected {required_status}."
+        )
+    return row
+
+
+def insert_audit(
+    conn,
+    action,
+    object_id,
+    detail,
+    *,
+    target_table=None,
+    target_id=None,
+    reversible=False,
+):
+    conn.execute(
+        "INSERT INTO audit_log "
+        "(id, timestamp, action, object_id, detail, target_table, target_id, reversible) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        (
+            str(uuid.uuid4()),
+            now_iso(),
+            action,
+            object_id,
+            detail,
+            target_table,
+            target_id,
+            1 if reversible else 0,
+        ),
+    )
+
+
 def cmd_init(args):
     db_path, consent_path = get_db_paths(args.db_path)
 
@@ -145,11 +298,12 @@ def cmd_init(args):
         print("Consent not given. Memory store NOT created.")
         return 1
 
-    # Create database
-    conn = sqlite3.connect(str(db_path))
-    conn.executescript(SCHEMA_SQL)
-    conn.commit()
-    conn.close()
+    # Create database. Every connection, including this one, enables foreign keys.
+    conn = connect_database(db_path)
+    try:
+        conn.execute("PRAGMA journal_mode=WAL")
+    finally:
+        conn.close()
 
     # Write consent file
     consent_data = {
@@ -173,7 +327,7 @@ def cmd_status(args):
         print("No database found. Run 'init' first.")
         return 1
 
-    conn = sqlite3.connect(str(db_path))
+    conn = connect_database(db_path)
     conn.row_factory = sqlite3.Row
     cur = conn.cursor()
 
@@ -208,14 +362,20 @@ def cmd_add_object(args):
         return 1
 
     obj_id = str(uuid.uuid4())
-    conn = sqlite3.connect(str(db_path))
-    conn.execute("INSERT INTO objects (id, code_name, created_at) VALUES (?, ?, ?)",
-                 (obj_id, args.code_name, now_iso()))
-    conn.execute("INSERT INTO audit_log (id, timestamp, action, object_id, detail) VALUES (?, ?, ?, ?, ?)",
-                 (str(uuid.uuid4()), now_iso(), 'add-object', obj_id,
-                  json.dumps({'code_name': args.code_name}, ensure_ascii=False)))
-    conn.commit()
-    conn.close()
+    conn = connect_database(db_path)
+    try:
+        begin_write(conn)
+        conn.execute(
+            "INSERT INTO objects (id, code_name, created_at) VALUES (?, ?, ?)",
+            (obj_id, args.code_name, now_iso()),
+        )
+        insert_audit(conn, "add-object", obj_id, "Object created")
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
     print(f"Object created: {obj_id} ({args.code_name})")
     return 0
 
@@ -231,6 +391,9 @@ def cmd_add_event(args):
     if args.source not in SOURCE_CATEGORIES:
         print(f"ERROR: Invalid source '{args.source}'. Must be one of: {SOURCE_CATEGORIES}", file=sys.stderr)
         return 1
+    if args.source == "unknown":
+        print("ERROR: Source 'unknown' is not writable; verify provenance first.", file=sys.stderr)
+        return 1
     if args.confidence.upper() not in VALID_CONFIDENCE:
         print(f"ERROR: Invalid confidence '{args.confidence}'.", file=sys.stderr)
         return 1
@@ -241,15 +404,38 @@ def cmd_add_event(args):
         return 1
 
     event_id = str(uuid.uuid4())
-    conn = sqlite3.connect(str(db_path))
-    conn.execute(
-        "INSERT INTO events (id, object_id, timestamp, event_type, summary, source, confidence) VALUES (?, ?, ?, ?, ?, ?, ?)",
-        (event_id, args.object_id, now_iso(), args.event_type, args.summary, args.source, args.confidence.upper()))
-    conn.execute("INSERT INTO audit_log (id, timestamp, action, object_id, detail) VALUES (?, ?, ?, ?, ?)",
-                 (str(uuid.uuid4()), now_iso(), 'add-event', args.object_id,
-                  json.dumps({'event_type': args.event_type, 'summary': args.summary}, ensure_ascii=False)))
-    conn.commit()
-    conn.close()
+    conn = connect_database(db_path)
+    try:
+        begin_write(conn)
+        require_object(conn, args.object_id, "active")
+        conn.execute(
+            "INSERT INTO events (id, object_id, timestamp, event_type, summary, source, confidence) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (
+                event_id,
+                args.object_id,
+                now_iso(),
+                args.event_type,
+                args.summary,
+                args.source,
+                args.confidence.upper(),
+            ),
+        )
+        insert_audit(
+            conn,
+            "add-event",
+            args.object_id,
+            json.dumps({"event_type": args.event_type}, ensure_ascii=False),
+            target_table="events",
+            target_id=event_id,
+            reversible=True,
+        )
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
     print(f"Event recorded: {event_id}")
     return 0
 
@@ -265,6 +451,9 @@ def cmd_add_fact(args):
     if args.source_category not in SOURCE_CATEGORIES:
         print(f"ERROR: Invalid source_category '{args.source_category}'.", file=sys.stderr)
         return 1
+    if args.source_category == "unknown":
+        print("ERROR: Source category 'unknown' is not writable; verify provenance first.", file=sys.stderr)
+        return 1
 
     prohibited = check_prohibited(args.fact)
     if prohibited:
@@ -272,15 +461,30 @@ def cmd_add_fact(args):
         return 1
 
     fact_id = str(uuid.uuid4())
-    conn = sqlite3.connect(str(db_path))
-    conn.execute(
-        "INSERT INTO facts (id, object_id, fact, source_category, created_at) VALUES (?, ?, ?, ?, ?)",
-        (fact_id, args.object_id, args.fact, args.source_category, now_iso()))
-    conn.execute("INSERT INTO audit_log (id, timestamp, action, object_id, detail) VALUES (?, ?, ?, ?, ?)",
-                 (str(uuid.uuid4()), now_iso(), 'add-fact', args.object_id,
-                  json.dumps({'fact': args.fact, 'source_category': args.source_category}, ensure_ascii=False)))
-    conn.commit()
-    conn.close()
+    conn = connect_database(db_path)
+    try:
+        begin_write(conn)
+        require_object(conn, args.object_id, "active")
+        conn.execute(
+            "INSERT INTO facts (id, object_id, fact, source_category, created_at) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (fact_id, args.object_id, args.fact, args.source_category, now_iso()),
+        )
+        insert_audit(
+            conn,
+            "add-fact",
+            args.object_id,
+            json.dumps({"source_category": args.source_category}, ensure_ascii=False),
+            target_table="facts",
+            target_id=fact_id,
+            reversible=True,
+        )
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
     print(f"Fact recorded: {fact_id}")
     return 0
 
@@ -297,17 +501,53 @@ def cmd_add_hypothesis(args):
         print(f"ERROR: Invalid confidence '{args.confidence}'.", file=sys.stderr)
         return 1
 
+    for field_name, value in (
+        ("Hypothesis", args.hypothesis),
+        ("Basis", args.basis or ""),
+        ("Falsification", args.falsification or ""),
+    ):
+        prohibited = check_prohibited(value)
+        if prohibited:
+            print(
+                f"ERROR: {field_name} contains prohibited data: {', '.join(prohibited)}",
+                file=sys.stderr,
+            )
+            return 1
+
     hyp_id = str(uuid.uuid4())
-    conn = sqlite3.connect(str(db_path))
-    conn.execute(
-        "INSERT INTO hypotheses (id, object_id, hypothesis, confidence, basis, falsification, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-        (hyp_id, args.object_id, args.hypothesis, args.confidence.upper(),
-         args.basis or '', args.falsification or '', now_iso()))
-    conn.execute("INSERT INTO audit_log (id, timestamp, action, object_id, detail) VALUES (?, ?, ?, ?, ?)",
-                 (str(uuid.uuid4()), now_iso(), 'add-hypothesis', args.object_id,
-                  json.dumps({'hypothesis': args.hypothesis, 'confidence': args.confidence}, ensure_ascii=False)))
-    conn.commit()
-    conn.close()
+    conn = connect_database(db_path)
+    try:
+        begin_write(conn)
+        require_object(conn, args.object_id, "active")
+        conn.execute(
+            "INSERT INTO hypotheses "
+            "(id, object_id, hypothesis, confidence, basis, falsification, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (
+                hyp_id,
+                args.object_id,
+                args.hypothesis,
+                args.confidence.upper(),
+                args.basis or "",
+                args.falsification or "",
+                now_iso(),
+            ),
+        )
+        insert_audit(
+            conn,
+            "add-hypothesis",
+            args.object_id,
+            json.dumps({"confidence": args.confidence.upper()}, ensure_ascii=False),
+            target_table="hypotheses",
+            target_id=hyp_id,
+            reversible=True,
+        )
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
     print(f"Hypothesis recorded: {hyp_id}")
     return 0
 
@@ -318,7 +558,7 @@ def cmd_query(args):
         print("ERROR: Database not found.", file=sys.stderr)
         return 1
 
-    conn = sqlite3.connect(str(db_path))
+    conn = connect_database(db_path)
     conn.row_factory = sqlite3.Row
     cur = conn.cursor()
 
@@ -350,12 +590,23 @@ def cmd_pause(args):
     db_path, consent_path = get_db_paths(args.db_path)
     if not check_consent(consent_path):
         return 1
-    conn = sqlite3.connect(str(db_path))
-    conn.execute("UPDATE objects SET status='paused' WHERE id=?", (args.object_id,))
-    conn.execute("INSERT INTO audit_log (id, timestamp, action, object_id, detail) VALUES (?, ?, ?, ?, ?)",
-                 (str(uuid.uuid4()), now_iso(), 'pause', args.object_id, 'Object paused'))
-    conn.commit()
-    conn.close()
+    if not db_path.exists():
+        print("ERROR: Database not found.", file=sys.stderr)
+        return 1
+    conn = connect_database(db_path)
+    try:
+        begin_write(conn)
+        require_object(conn, args.object_id, "active")
+        conn.execute(
+            "UPDATE objects SET status='paused' WHERE id=?", (args.object_id,)
+        )
+        insert_audit(conn, "pause", args.object_id, "Object paused")
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
     print(f"Object {args.object_id} paused.")
     return 0
 
@@ -364,12 +615,23 @@ def cmd_resume(args):
     db_path, consent_path = get_db_paths(args.db_path)
     if not check_consent(consent_path):
         return 1
-    conn = sqlite3.connect(str(db_path))
-    conn.execute("UPDATE objects SET status='active' WHERE id=?", (args.object_id,))
-    conn.execute("INSERT INTO audit_log (id, timestamp, action, object_id, detail) VALUES (?, ?, ?, ?, ?)",
-                 (str(uuid.uuid4()), now_iso(), 'resume', args.object_id, 'Object resumed'))
-    conn.commit()
-    conn.close()
+    if not db_path.exists():
+        print("ERROR: Database not found.", file=sys.stderr)
+        return 1
+    conn = connect_database(db_path)
+    try:
+        begin_write(conn)
+        require_object(conn, args.object_id, "paused")
+        conn.execute(
+            "UPDATE objects SET status='active' WHERE id=?", (args.object_id,)
+        )
+        insert_audit(conn, "resume", args.object_id, "Object resumed")
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
     print(f"Object {args.object_id} resumed.")
     return 0
 
@@ -378,36 +640,77 @@ def cmd_undo_last(args):
     db_path, consent_path = get_db_paths(args.db_path)
     if not check_consent(consent_path):
         return 1
-    conn = sqlite3.connect(str(db_path))
-    cur = conn.cursor()
-
-    # Find last audit entry for this object
-    last = cur.execute(
-        "SELECT * FROM audit_log WHERE object_id=? ORDER BY timestamp DESC LIMIT 1",
-        (args.object_id,)).fetchone()
-    if not last:
-        print("No operations to undo for this object.")
-        conn.close()
+    if not db_path.exists():
+        print("ERROR: Database not found.", file=sys.stderr)
         return 1
+    conn = connect_database(db_path)
+    try:
+        begin_write(conn)
+        require_object(conn, args.object_id)
+        last = conn.execute(
+            "SELECT id, timestamp, action, target_table, target_id "
+            "FROM audit_log "
+            "WHERE object_id=? AND reversible=1 AND reversed_at IS NULL "
+            "ORDER BY rowid DESC LIMIT 1",
+            (args.object_id,),
+        ).fetchone()
+        if last is None:
+            conn.rollback()
+            print("No reversible data writes remain for this object.")
+            return 1
 
-    print(f"Last operation: {last[2]} at {last[1]}")
-    print(f"Detail: {last[4]}")
-    print("Undo this operation? Type 'yes' to confirm:")
+        audit_id, timestamp, action, target_table, target_id = last
+        if target_table not in REVERSIBLE_TABLES or not target_id:
+            raise MemoryStoreError("Latest reversible audit target is invalid.")
 
-    response = input("> ").strip().lower()
-    if response != 'yes':
-        print("Undo cancelled.")
+        print(
+            f"Last reversible write: {action} at {timestamp} "
+            f"({target_table}/{target_id})"
+        )
+        print("Undo this data write? Type 'yes' to confirm:")
+        response = input("> ").strip().lower()
+        if response != "yes":
+            conn.rollback()
+            print("Undo cancelled.")
+            return 0
+
+        deleted = conn.execute(
+            f"DELETE FROM {target_table} WHERE id=? AND object_id=?",
+            (target_id, args.object_id),
+        )
+        if deleted.rowcount != 1:
+            raise MemoryStoreError(
+                "The audited data record no longer exists; no changes were committed."
+            )
+        conn.execute(
+            "UPDATE audit_log SET reversed_at=?, detail=? WHERE id=?",
+            (
+                now_iso(),
+                json.dumps(
+                    {"result": "reversed", "target_table": target_table},
+                    ensure_ascii=False,
+                ),
+                audit_id,
+            ),
+        )
+        insert_audit(
+            conn,
+            "undo",
+            args.object_id,
+            json.dumps(
+                {"result": "data record deleted", "target_table": target_table},
+                ensure_ascii=False,
+            ),
+            target_table=target_table,
+            target_id=target_id,
+        )
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
         conn.close()
-        return 0
-
-    # Delete the audit entry (marks undo)
-    cur.execute("DELETE FROM audit_log WHERE id=?", (last[0],))
-    conn.execute("INSERT INTO audit_log (id, timestamp, action, object_id, detail) VALUES (?, ?, ?, ?, ?)",
-                 (str(uuid.uuid4()), now_iso(), 'undo', args.object_id,
-                  f'Undid operation: {last[2]} at {last[1]}'))
-    conn.commit()
-    conn.close()
-    print("Last operation undone. Note: the actual data record was not automatically removed — verify and clean up manually if needed.")
+    print(f"Last reversible data write removed from {target_table}.")
     return 0
 
 
@@ -415,13 +718,19 @@ def cmd_forget_object(args):
     db_path, consent_path = get_db_paths(args.db_path)
     if not check_consent(consent_path):
         return 1
+    if not db_path.exists():
+        print("ERROR: Database not found.", file=sys.stderr)
+        return 1
 
-    conn = sqlite3.connect(str(db_path))
-    cur = conn.cursor()
-    obj = cur.execute("SELECT * FROM objects WHERE id=?", (args.object_id,)).fetchone()
-    if not obj:
-        print("Object not found.")
+    conn = connect_database(db_path)
+    try:
+        obj = conn.execute(
+            "SELECT id, code_name FROM objects WHERE id=?", (args.object_id,)
+        ).fetchone()
+    finally:
         conn.close()
+    if obj is None:
+        print("Object not found.")
         return 1
 
     print(f"This will DELETE ALL data for object '{obj[1]}' (events, facts, hypotheses, audit log).")
@@ -430,13 +739,26 @@ def cmd_forget_object(args):
     response = input("> ").strip().lower()
     if response != 'yes':
         print("Deletion cancelled.")
-        conn.close()
         return 0
 
-    # Cascade delete via foreign keys
-    cur.execute("DELETE FROM objects WHERE id=?", (args.object_id,))
-    conn.commit()
-    conn.close()
+    # Legacy audit tables may predate the audit foreign-key constraint. Remove
+    # those rows explicitly in the same transaction as the cascading delete.
+    conn = connect_database(db_path)
+    try:
+        begin_write(conn)
+        require_object(conn, args.object_id)
+        conn.execute("DELETE FROM audit_log WHERE object_id=?", (args.object_id,))
+        deleted = conn.execute(
+            "DELETE FROM objects WHERE id=?", (args.object_id,)
+        )
+        if deleted.rowcount != 1:
+            raise MemoryStoreError("Object disappeared before deletion completed.")
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
     print(f"Object {args.object_id} and all associated data permanently deleted.")
     return 0
 
@@ -475,7 +797,7 @@ def cmd_list(args):
         print("No database found.")
         return 1
 
-    conn = sqlite3.connect(str(db_path))
+    conn = connect_database(db_path)
     conn.row_factory = sqlite3.Row
     objects = conn.execute("SELECT id, code_name, status, created_at FROM objects").fetchall()
 

@@ -12,7 +12,7 @@ and maintains a green cross-platform CI signal.
   CI, with a regression test that reproduces the original failure.
 - Remove validator self-noise and reconcile fixed-window guidance with the
   advertised event-bound observation contract.
-- Synchronize version `4.2.0`, 24-guide counts, changelog, both READMEs, and UI
+- Synchronize version `4.2.0`, the 24-file practical-library count (23 scenario guides plus one ethical-use guide), changelog, both READMEs, and UI
   metadata.
 - Add exact install and `$read-between` invocation instructions.
 - Add synthetic, privacy-safe examples for ambiguous signals, boundaries, and

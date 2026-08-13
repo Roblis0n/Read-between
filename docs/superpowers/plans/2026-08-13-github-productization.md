@@ -53,7 +53,7 @@ PowerShell, SQLite smoke tests, GitHub Actions, PNG/SVG assets.
 - Create: `examples/boundary-and-exit.md`
 - Create: `examples/safety-and-privacy.md`
 
-1. Align all visible versions to `4.2.0` and all practical-guide counts to 24.
+1. Align all visible versions to `4.2.0` and describe the practical library as 24 files total: 23 scenario guides plus one ethical-use guide.
 2. Add badges, exact install paths, exact invocation, a compact output preview,
    limitations, and example links in both languages.
 3. Add the missing v4.2 and repository-productization changelog entries.

@@ -151,7 +151,7 @@ read-between 采用了与 journal-auditor、master-writing 等现有 skill 一�
 - **scripts/ 是确定性验证工具**：PowerShell 脚本负责格式检查、时间标准化、去标识化等不需要模型推理的机械任务。
 
 这样设计的好处：
-1. **上下文效率**：不需要每次都把24个参考文件全部载入模型上下文
+1. **上下文效率**：不需要每次都把全部参考文件载入模型上下文
 2. **可维护性**：修改某个领域（如星座模块）不影响其他部分
 3. **可测试性**：每个参考文件和脚本可以独立验证
 4. **一致性**：与项目中其他 Tier 2 skill 的组织方式一致
@@ -268,7 +268,7 @@ research-report.md 审计了42个 GitHub 仓库。read-between 的差异化不�
 | SKILL.md（核心路由） | 1 | ~270 |
 | agents（界面定义） | 1 | 5 |
 | references（参考文件） | 57 | ~5,500 |
-| references/practical（话术库） | 24 | ~200,000 |
+| references/practical（23 份场景指南 + 1 份伦理使用边界） | 24 | ~200,000 |
 | scripts（验证脚本） | 10 | ~2,200 |
 | config（配置） | 1 | 1 |
 | **总计（不含古典语料）** | **93** | **~210,000** |
@@ -279,7 +279,7 @@ research-report.md 审计了42个 GitHub 仓库。read-between 的差异化不�
 
 - 基础层（3）：output-contracts, source-registry, lifecycle-routing
 - 追求核心层（6）：intent-insight, pursue-or-not, pursuit-strategy, early-dating, social-skill-translation, investment-calibration
-- 聊天功能层（6 + 24 话术库）：emotional-containment, chat-ingestion-contract, chat-evidence-and-uncertainty, reply-drafting, dialogue-practice, chatlab-adapter, practical/（24份场景指南）
+- 聊天功能层（6 + 24 文件话术库）：emotional-containment, chat-ingestion-contract, chat-evidence-and-uncertainty, reply-drafting, dialogue-practice, chatlab-adapter, practical/（23 份场景指南 + 1 份伦理使用边界）
 - 关系深度层（5）：relationship-education, conflict-and-repair, partnership-family, breakup-betrayal-reconciliation, inclusive-relationships
 - 守护层（4）：safety-abuse-and-crisis, privacy-threat-model, memory-protocol, structured-memory
 - 古典层（5）：classical-interpretation, classical-catalog, classical-voices, assets/classical-corpus/（11文件）, search_classics.ps1

@@ -18,6 +18,14 @@
 - 增加项目专属贡献、安全、支持、Issue 与 PR 模板，以及 Codex 插件元数据、图标和社交预览图。
 - 扩展自动验证范围，使 README、示例、插件包和视觉资产都能在发布前被检查。
 
+### 发布安全加固
+
+- 结构化记忆的所有对象数据写入都执行 active 状态门禁；暂停后拒绝 event、fact 与 hypothesis 写入，恢复后才重新接受。
+- `undo-last` 现在在单个事务内删除最近一条仍可逆的数据记录、标记原审计并写入不复制敏感内容的撤回审计；旧库审计会清除重复的正文副本并安全迁移为不可逆，避免猜测目标。
+- 每次 SQLite 连接都启用外键；迁移会清理由旧版忘记行为遗留的孤儿记录；`forget-object` 在单个事务内级联清除对象数据及相关审计，任一步失败都会回滚；`destroy` 继续硬删除整个数据库与同意文件。
+- 全部 PowerShell 脚本采用 Windows PowerShell 5.1 可识别的 UTF-8 BOM，并加入全量解析、脱敏与记忆验证 smoke；CI 执行同一检查。
+- 插件构建器只接收 basename 为 `read-between` 的外部目标，从 Git index 构建并在 staging 内完成严格 manifest、full/runtime、PowerShell 及可选官方验证；目录元数据与 zip 固定化，两次构建可得到相同哈希。
+
 ---
 
 ## v4.0 — 能力级融合（2026-08-11）
@@ -40,7 +48,7 @@
 - `chatlab-adapter.md`：可选的聊天分析工具零依赖降级适配
 - `structured-memory.md`：Mode 2 有界结构化记忆规范
 - `self-deception-index.md` + `self-deception-patterns/`：从 1208 行单文件拆分为索引 + 模式文件
-- `practical/` 目录：24 份场景化聊天话术指南 + 伦理转译使用守则
+- `practical/` 目录：共 24 文件，包括 23 份场景化聊天话术指南和 1 份伦理转译使用守则
 
 ### 新增工具（4 文件）
 

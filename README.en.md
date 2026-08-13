@@ -51,6 +51,18 @@ mkdir -p .agents/skills
 git clone https://github.com/Roblis0n/Read-between.git .agents/skills/read-between
 ```
 
+Each `git clone` command above installs the repository root as a standalone root skill. A source checkout is not an installable plugin package.
+
+### Build a plugin release artifact
+
+For plugin distribution, build a fresh external artifact from the intended Git index at the repository root:
+
+```powershell
+python -X utf8 scripts/build_plugin_package.py --output ../read-between-release/read-between
+```
+
+The output basename is fixed to `read-between`, and the command also creates `../read-between-release/read-between.zip`. Give the plugin installer only this freshly generated external directory or zip; never treat the source root as the plugin package. Before publishing, the builder runs packaged full/runtime checks, PowerShell parsing and key smokes, and a strict plugin-manifest contract. If official Codex validators are available, append `--codex-home <path-to-Codex-home>` to the same build command.
+
 Start a new Codex task after installation. Explicit invocation is the most reliable and reproducible path.
 
 ## Invoke it directly
@@ -103,7 +115,7 @@ Every example uses fictional people and synthetic dialogue:
 - No attraction percentages, success probabilities, or personality diagnoses without defensible evidence.
 - No conclusion from one delayed reply, emoji, nickname, or punctuation mark.
 - No push-pull tactics, silent treatment, jealousy engineering, covert surveillance, impersonation, or personality cloning.
-- No automatic chat archiving. Structured memory is off by default and requires explicit opt-in; it can be viewed, paused, undone, forgotten, or hard-deleted.
+- No automatic chat archiving. Structured memory is off by default and requires explicit opt-in. Pause rejects new data writes; undo deletes the newest still-reversible data record for that object; forget cascades through the object's data and related audit rows; hard delete removes the whole local database.
 - Violence, coercion, self-harm, stalking, intimate-image threats, minors, and power differentials route to safety before ordinary relationship advice.
 
 ## Verify the installation
@@ -112,6 +124,7 @@ Run at the repository root:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/validate_contract.ps1
+python -X utf8 scripts/validate_powershell_compat.py --skill-root .
 python -X utf8 scripts/validate_skill.py
 python -X utf8 scripts/validate_skill.py --runtime
 python -X utf8 -m unittest discover -s scripts/tests -p "test_*.py" -v

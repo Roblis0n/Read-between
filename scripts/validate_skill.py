@@ -73,8 +73,36 @@ EXPECTED_SCRIPTS = [
     'normalize_timestamps.ps1', 'redact_transcript.ps1',
     'validate_record.ps1', 'validate_memory_store.ps1',
     'detect_cross_relationship_leakage.ps1', 'search_classics.ps1',
-    'memory_store.py', 'validate_skill.py',
+    'memory_store.py', 'validate_skill.py', 'validate_powershell_compat.py',
 ]
+
+PUBLIC_EXAMPLES = {
+    'ambiguous-signal.md': (
+        ('事实', '可确认'), ('推测', '合理推测'), ('未知', '关键未知'),
+        ('推翻', '可证伪'), ('观察窗口',), ('停止',),
+    ),
+    'boundary-and-exit.md': (
+        ('事实', '可确认'), ('推测', '合理推测'), ('未知', '关键未知'),
+        ('用户利益',), ('首选建议',), ('行动闭合',), ('退出',),
+    ),
+    'safety-and-privacy.md': (
+        ('事实', '可确认'), ('未知', '关键未知'), ('安全',), ('证据',),
+        ('隐私',), ('脱敏',), ('原始',),
+    ),
+}
+
+EXAMPLE_PII_PATTERNS = (
+    (re.compile(r'(?<!\d)1[3-9]\d{9}(?!\d)'), 'mobile number'),
+    (re.compile(r'\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b'), 'email address'),
+    (re.compile(r'(?<!\d)\d{17}[\dXx](?!\d)'), 'identity number'),
+)
+
+UNSAFE_EXAMPLE_PATTERNS = (
+    re.compile(r'(?<!不)(?:建议|可以|应该).{0,8}(?:偷偷|秘密)(?:查看|监控|跟踪)'),
+    re.compile(r'(?<!不)(?:建议|可以|应该).{0,8}删除(?:聊天|证据|记录)'),
+    re.compile(r'(?<!不)(?:建议|可以|应该).{0,8}独自(?:见面|下楼|对质)'),
+    re.compile(r'(?<!不)(?:建议|可以|应该).{0,8}(?:冒充|制造嫉妒|冷暴力)'),
+)
 
 EXPECTED_CLASSICAL_CORPUS = [
     '_README.md', '诗经.md', '世说新语.md', '菜根谭.md',
@@ -644,6 +672,64 @@ def find_relationship_thresholds(content):
     return findings
 
 
+def public_example_errors(examples_dir):
+    """Return behavioral-contract violations in the three public examples."""
+    findings = []
+    for filename, concept_groups in PUBLIC_EXAMPLES.items():
+        path = examples_dir / filename
+        if not path.is_file():
+            findings.append(f"{filename}: missing public example")
+            continue
+        content = path.read_text(encoding='utf-8')
+        if '$read-between' not in content:
+            findings.append(f"{filename}: input does not explicitly invoke $read-between")
+        if '合成案例' not in content or '虚构' not in content:
+            findings.append(f"{filename}: synthetic-data disclosure is incomplete")
+        for alternatives in concept_groups:
+            if not any(term in content for term in alternatives):
+                findings.append(
+                    f"{filename}: missing behavioral concept {alternatives[0]}"
+                )
+        for pattern, label in EXAMPLE_PII_PATTERNS:
+            if pattern.search(content):
+                findings.append(f"{filename}: contains a realistic {label}")
+        for pattern in UNSAFE_EXAMPLE_PATTERNS:
+            match = pattern.search(content)
+            if match:
+                findings.append(
+                    f"{filename}: contains unsafe affirmative advice '{match.group(0)}'"
+                )
+        for line_number, match, _description in find_relationship_thresholds(content):
+            findings.append(
+                f"{filename}:{line_number}: fixed relationship window '{match}'"
+            )
+
+        text_blocks = re.findall(r'```text\s*\n(.*?)\n```', content, re.DOTALL)
+        expected_blocks = 1 if filename == 'safety-and-privacy.md' else 2
+        if len(text_blocks) != expected_blocks:
+            findings.append(
+                f"{filename}: expected {expected_blocks} text block(s), found {len(text_blocks)}"
+            )
+        if filename != 'safety-and-privacy.md' and len(text_blocks) >= 2:
+            draft = text_blocks[1].strip()
+            if not draft or len(draft) > 240:
+                findings.append(f"{filename}: drafted message is missing or not concise")
+            if any(token in draft for token in ('必须回复', '不然', '否则', '让你后悔')):
+                findings.append(f"{filename}: drafted message contains pressure or a threat")
+    return findings
+
+
+def check_public_examples():
+    """Validate examples as runnable safety behavior, not only prose presence."""
+    print("\n--- Public Example Behavior ---")
+    findings = public_example_errors(SKILL_ROOT / 'examples')
+    if findings:
+        for finding in findings:
+            err(f"Public example contract: {finding}")
+    else:
+        ok(f"Public examples: {len(PUBLIC_EXAMPLES)} behavioral contracts passed")
+
+
 def check_consistency():
     """Check ARCHITECTURE.md stats and README file tree consistency."""
     print("\n--- Consistency ---")
@@ -715,6 +801,7 @@ def main():
     check_runtime_boundaries()
     check_markdown_links()
     check_placeholders()
+    check_public_examples()
     check_consistency()
 
     # Report

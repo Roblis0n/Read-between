@@ -1,4 +1,4 @@
-# validate_record.ps1
+﻿# validate_record.ps1
 # Validate a single memory record: check required YAML frontmatter fields, stable ID, status, and basis.
 param(
     [Parameter(Mandatory=$true)]

@@ -1,4 +1,4 @@
-# normalize_timestamps.ps1
+﻿# normalize_timestamps.ps1
 # Normalize chat timestamps to ISO 8601 with Asia/Shanghai timezone.
 # Handles sec/ms unit detection, missing timezone, and future/past anomalies.
 param(

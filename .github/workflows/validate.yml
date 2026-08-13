@@ -33,6 +33,9 @@ jobs:
       - name: Validate Skill (full)
         run: python scripts/validate_skill.py
 
+      - name: Parse and smoke-test all PowerShell entry points
+        run: python scripts/validate_powershell_compat.py --skill-root .
+
       - name: Validate Contract (PowerShell - Windows)
         if: runner.os == 'Windows'
         shell: pwsh
